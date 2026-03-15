@@ -82,3 +82,5 @@
 - HW-035 — `2b5870e2259787a98fa8f5a6df909790974ada46`. 106 pytest tests passed. With HEATWISE_URL=http://127.0.0.1:8794, Chrome extended smoke, planner, and research passed. Checks covered the default collapsed panel, Done, remembered search, full-city reset, 262 reference boundaries behind four filtered HVI areas, blocked street tiles, separately verified live OpenStreetMap tiles, and 390 px map selection. Inspected desktop map captures.
 
 - HW-036 — `d4bf177bb050208e8533d6073896f7a681a6ed45`. 106 pytest tests passed. With HEATWISE_URL=http://192.168.86.58:8796, the extended Chrome smoke suite confirmed a new map session requests street tiles on first open and can switch to its offline reference. Visually confirmed street labels behind the HVI layer.
+
+- HW-005 — Verified the approved repository is private and that the authenticated owner has admin access. Scanned 265 history blobs in preflight for common credentials and private export paths with no matches. After the initial push, verified `main` at `df0c79e8edfa843a08dac38bdf515389c03e705d` and the exact objects of tags `v0.1` through `v0.5` against GitHub. The hosted deployment remains deferred.

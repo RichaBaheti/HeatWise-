@@ -97,7 +97,7 @@ The browser checks use the validated canopy snapshot from `python -m canopy`. Se
 
 ## Publication and hosting
 
-v0.5 is a local release. GitHub and hosted deployment are deferred. The launch checklist covers source rights, Git author metadata, privacy and security settings, and hosted acceptance tests. [Launch readiness](coordination/LAUNCH-READINESS.md)
+v0.5 is a local app release. An approved private GitHub repository preserves the code and release history. Public publication and hosted deployment are deferred. The launch checklist covers source rights, Git author metadata, privacy and security settings, and hosted acceptance tests. [Launch readiness](coordination/LAUNCH-READINESS.md)
 
 ## License
 

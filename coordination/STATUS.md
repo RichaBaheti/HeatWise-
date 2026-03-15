@@ -3,7 +3,7 @@
 - Last completed sprint: HW-SPRINT-006. HW-007 and HW-008 were accepted as locally engineering-complete.
 - Local release: v0.5. v0.4 remains tagged at `ca46d392141208321030cecc689947168684a0c8`. v0.3 remains tagged at `deec206e822cda452926906cfb98cdbc155e52c5`. v0.2 remains tagged at `e8aa2064e2139d726ac53ccb933933958d803913`.
 - Earlier release: v0.1 preserved at `dbe4f19e45b5af54ed31fd1eca66ea883b984d3a`
-- HW-005: Local preflight complete. GitHub access and publication deferred.
+- HW-005: Pushed the approved existing history to the [private HeatWise repository](https://github.com/RichaBaheti/HeatWise-). Verified `main` and all five release tags on GitHub. Public publication remains deferred.
 - HW-006: Hosted deployment and acceptance checks deferred. HW-029 recorded source reuse, Git email and Community Cloud configuration blockers.
 - HW-007 complete: `a5280b8c244016df83b1fa2e274626334f2c016c`. Verified all NYC scores and boundaries, improved chart/map interpretation and accessibility, and fixed uploaded comparisons.
 - Verification: 19 pytest cases, extended desktop and mobile Chrome smoke tests, and six axe scans with zero automatic violations. Manual accessibility checks remain.
