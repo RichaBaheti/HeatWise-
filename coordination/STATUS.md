@@ -40,4 +40,6 @@
 - HW-019 complete: Four editable project templates and session-only drafts (`e1f02d8002ddfa4840e7bf959c5e42f5a9b19b97`). 59 baseline tests passed and 62 passed with the planner. AppTest verified category changes, edit retention across navigation, unavailable HVI, and explicit reset.
 
 - HW-020 complete: Category-specific official guidance, feasibility questions and proposed activity metrics (`503515bee264830b835be8e5b4227717f2543a69`). 63 tests passed. Tests cover category completeness and missing HVI. NYC311 tree and permit guidance, NYC Parks urban forest resources, NYC Health guidance, and the external Cool Options finder were checked.
-- Next: HW-021 selected area highlighting and map-to-profile navigation.
+
+- HW-021 complete: Exact NTA map outlines, accessible point-of-interest selection, and profile navigation (`271e5058d0f1e1fcef0dcb4810411ee7d5efb7fe`). 64 tests passed. Chrome at 390 px verified 197 scored map polygons, selected outline, dated canopy and HVI, and direct profile navigation. Council Landsat data remains a separate linked reference because its raster and period differ.
+- Next: HW-022 draft project proposals.
