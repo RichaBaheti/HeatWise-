@@ -4,6 +4,7 @@ import streamlit as st
 
 from data_utils import DATASET_PAGE
 from insights import canopy_benchmark
+from planner import open_planner
 from reports import COOL_OPTIONS, TREE_PLANTING
 
 ACTIONS = (
@@ -71,6 +72,7 @@ def show_community_action(areas: pd.DataFrame | None):
             if median is not None:
                 st.caption(f"Reference canopy median: {median:.2f}% across {count} scored NYC areas with canopy.")
             st.info(action_context(area.hvi, area.canopy_pct, median))
+            st.button("Plan a project for this area", on_click=open_planner, args=(code,))
     st.caption("Use these ideas to start a discussion. Area-level data cannot determine site suitability, show current hazards, or predict cooling from any intervention.")
     for index, (title, description, checks, people, label, url) in enumerate(ACTIONS):
         with st.expander(title, expanded=index == 0):

@@ -44,3 +44,11 @@ def test_long_draft_paginates_and_retains_end_of_fields_for_missing_data():
 def test_draft_validation_rejects_oversized_text():
     draft = {**new_draft(), "area": "QN0103", "activities": "x" * 2401}
     assert draft_errors(draft, {"QN0103"}) == ["Proposed activities must be 2400 characters or fewer."]
+
+
+
+def test_same_draft_and_observations_generate_stable_media_across_reruns():
+    draft = new_draft()
+    generation_date = date(2026, 12, 8)
+    guide = GUIDANCE[draft["category"]]
+    assert make_proposal(draft, AREA, guide, generation_date) == make_proposal(draft, AREA, guide, generation_date)

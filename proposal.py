@@ -20,7 +20,7 @@ def make_proposal(draft: dict, area: pd.Series, guidance: Guidance, generated: d
     buffer = BytesIO()
     document = SimpleDocTemplate(
         buffer, pagesize=letter, leftMargin=46, rightMargin=46, topMargin=49, bottomMargin=47,
-        title=draft["title"].strip(), author="HeatWise",
+        title=draft["title"].strip(), author="HeatWise", invariant=1,
     )
     body = ParagraphStyle("body", textColor=INK, fontSize=10.5, leading=15, spaceAfter=8)
     heading = ParagraphStyle(

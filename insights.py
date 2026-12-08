@@ -7,6 +7,7 @@ import streamlit as st
 from analysis_utils import canopy_by_borough_and_hvi
 from canopy import CANOPY_LAYER, CANOPY_YEAR
 from data_utils import BOROUGHS, DATASET_PAGE, HVI_LEVELS, HVI_YEAR, filter_neighborhoods
+from planner import open_planner
 
 
 def canopy_benchmark(data: pd.DataFrame) -> tuple[float | None, int]:
@@ -45,6 +46,8 @@ def show_neighborhood_profile(neighborhoods: pd.DataFrame, matched: pd.DataFrame
     hvi.metric(f"Heat Vulnerability Index ({HVI_YEAR})", f"{record.hvi} of 5")
     canopy.metric(f"Tree canopy ({CANOPY_YEAR})", "Unavailable" if pd.isna(coverage) else f"{coverage:.2f}%")
     st.caption("HVI compares relative vulnerability to extreme heat. A higher score indicates a higher vulnerability group.")
+    st.button("Plan a project for this neighborhood", on_click=open_planner, args=(code,),
+              help="Opens the planner with this area selected. Existing draft text stays in place.")
 
     if pd.notna(coverage) and benchmark is not None:
         st.subheader("Tree canopy compared with the NYC neighborhood median")

@@ -98,6 +98,18 @@ def reset_draft():
     st.session_state["_planner_confirm_reset"] = False
 
 
+def open_planner(code: str):
+    draft = st.session_state.setdefault(STATE_KEY, new_draft())
+    update_fields({**draft, "area": code}, ("area",))
+    st.session_state["heatwise_view"] = "Project Planner"
+
+
+def draft_input(container, field):
+    label, limit = FIELDS[field]
+    draw = container.text_input if field == "title" else container.text_area
+    draw(label, key=WIDGET_PREFIX + field, max_chars=limit, on_change=save_field, args=(field,))
+
+
 def show_planner(areas: pd.DataFrame | None):
     st.header("Community Project Planner")
     st.write("Choose an area, start with a template, and edit a draft for your school or community group.")
@@ -118,8 +130,8 @@ def show_planner(areas: pd.DataFrame | None):
                           on_change=save_field, args=("area",))
     right.selectbox("Project category", list(TEMPLATES), index=None, key=WIDGET_PREFIX + "category",
                     on_change=save_field, args=("category",))
-    st.button("Apply selected template", on_click=apply_selected_template,
-              help="Replaces the editable text fields. Changing the category alone keeps your edits.")
+    st.caption("Changing the category keeps your edits. Applying its template replaces the draft text below.")
+    st.button("Apply selected template", on_click=apply_selected_template)
     if code is not None:
         area = by_code.loc[code]
         hvi = "Unavailable" if pd.isna(area.hvi) else f"{int(area.hvi)} of 5"
@@ -141,9 +153,15 @@ def show_planner(areas: pd.DataFrame | None):
             st.markdown(f"[{label}]({url})")
     st.subheader("Draft project details")
     st.caption("Success measures record proposed counts or activities. Enter plans here before any work takes place.")
-    for field, (label, limit) in FIELDS.items():
-        draw = st.text_input if field == "title" else st.text_area
-        draw(label, key=WIDGET_PREFIX + field, max_chars=limit, on_change=save_field, args=(field,))
+    draft_input(st, "title")
+    draft_input(st, "objective")
+    audiences, partners = st.columns(2)
+    draft_input(audiences, "audience")
+    draft_input(partners, "partners")
+    draft_input(st, "activities")
+    timeline, metrics = st.columns(2)
+    draft_input(timeline, "timeline")
+    draft_input(metrics, "metrics")
 
     st.subheader("Download your draft")
     errors = draft_errors(draft, by_code.index)

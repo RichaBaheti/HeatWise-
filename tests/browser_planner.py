@@ -42,7 +42,20 @@ def check_map(browser):
     phone.get_by_role("button", name="Open selected neighborhood profile").click()
     expect(phone.get_by_role("heading", name="Astoria (Central)", exact=True)).to_be_visible()
     expect(phone.get_by_test_id("stMetricValue").nth(1)).to_have_text("13.69%")
-    print("Mobile map selection, authentic outline, measurements and profile navigation passed.", flush=True)
+    phone.get_by_role("button", name="Plan a project for this neighborhood").press("Enter")
+    expect(phone.get_by_role("heading", name="Community Project Planner", exact=True)).to_be_visible()
+    expect(phone.get_by_text("2021 tree canopy: 13.69%", exact=False)).to_be_visible()
+    assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert phone.get_by_test_id("stRadio").filter(has_text="Explore HeatWise").evaluate(
+        "nav => [...nav.querySelectorAll('label')].every(label => label.getBoundingClientRect().right <= innerWidth)"
+    )
+    phone.get_by_text("Reset options", exact=True).click()
+    phone.get_by_role("checkbox", name="I want to discard my edits").press("Space")
+    phone.get_by_role("button", name="Reset draft").press("Enter")
+    expect(phone.get_by_text("Choose a neighborhood.", exact=True)).to_be_visible()
+    assert not phone.get_by_role("button", name="Download draft proposal (PDF)").count()
+
+    print("Mobile map selection, profile-to-planner keyboard navigation, and confirmed reset passed.", flush=True)
     phone.close()
 
 
@@ -72,10 +85,12 @@ def check_planner(browser):
     )
     page.get_by_role("heading", name="Community Project Planner").scroll_into_view_if_needed()
     page.screenshot(path=DEST / "heatwise-v04-planner.png")
-    with page.expect_download() as out:
-        page.get_by_role("button", name="Download draft proposal (PDF)").click()
+    with page.expect_response(lambda r: "/media/" in r.url and r.url.endswith(".pdf")) as response:
+        with page.expect_download() as out:
+            page.get_by_role("button", name="Download draft proposal (PDF)").click()
+    assert response.value.ok, (response.value.status, response.value.url)
     download = out.value
-    assert download.suggested_filename == "heatwise-qn0103-draft-proposal.pdf"
+    assert download.suggested_filename == "heatwise-qn0103-draft-proposal.pdf", download.suggested_filename
     destination = DEST / download.suggested_filename
     download.save_as(destination)
     pdf = PdfReader(destination)
