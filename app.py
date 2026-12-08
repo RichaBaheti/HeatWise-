@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from requests import RequestException
 
+from actions import show_community_action
 from canopy import CANOPY_LAYER, CANOPY_YEAR, join_canopy, load_canopy
 
 from data_utils import (
@@ -15,7 +16,7 @@ from data_utils import (
     demo_data, filter_neighborhoods, load_boundaries, load_nyc_data, prepare_hvi,
 )
 
-from insights import canopy_benchmark, show_canopy_explorer, show_community_resources, show_neighborhood_profile
+from insights import canopy_benchmark, show_canopy_explorer, show_neighborhood_profile
 
 from reports import make_report, report_date, research_areas
 
@@ -373,7 +374,7 @@ def main():
     elif view == "Reports":
         show_reports(data)
     else:
-        show_community_resources()
+        show_community_action(available_research_areas(data))
 
 
 main()

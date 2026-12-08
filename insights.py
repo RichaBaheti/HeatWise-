@@ -162,27 +162,3 @@ def show_canopy_explorer(matched: pd.DataFrame | None):
         "Canopy and HVI use different observation periods, and the HVI already includes a separate vegetation measure."
     )
     show_insight_sources()
-
-
-def show_community_resources():
-    st.header("Community resources")
-    st.subheader("Understand the neighborhood scores")
-    st.write(
-        "NYC’s Heat Vulnerability Index compares how vulnerable neighborhoods are to extreme heat. "
-        "A score of 1 is the lowest relative vulnerability group and 5 is the highest. "
-        "Housing, income, cooling access, land surface temperature, vegetation, and structural inequities shape heat vulnerability."
-    )
-    st.write(
-        f"HeatWise shows {HVI_YEAR} HVI and {CANOPY_YEAR} tree canopy. Neighborhood boundaries and averages can hide differences from block to block. "
-        "Use NYC’s resources for current heat guidance and cooling locations."
-    )
-    st.markdown(f"[NYC Health Department HVI and methods]({DATASET_PAGE}) · [NYC hot weather information](https://www.nyc.gov/site/doh/health/emergency-preparedness/emergencies-extreme-weather-heat.page)")
-
-    st.subheader("Use tree canopy as a starting point")
-    st.write("Tree crowns can shade sidewalks and buildings. Trees also release water vapor, which can help cool the surrounding air. Canopy coverage describes how much land lies under tree crowns.")
-    st.markdown("""
-- Walk a route with neighbors and note where shade is limited at the times people use it. Pay attention to places people wait, rest, or cross the street.
-- Discuss ways to care for existing trees, add shade, and improve access to cool indoor spaces. Ask NYC Parks to assess possible street-tree locations and check who maintains the site.
-- Use the canopy and HVI comparison to decide which questions to investigate. Planting depends on site conditions and permits, and the chart cannot tell you how much a planting would cool a block.
-""")
-    st.markdown("[NYC Parks urban forest and tree services](https://nycgovparks.org/sub_your_park/trees_greenstreets.html) · [NYC Cool Options finder](https://finder.nyc.gov/coolingcenters/locations)")

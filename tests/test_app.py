@@ -58,7 +58,7 @@ def test_official_navigation_keeps_community_available_after_no_heat_results():
     app.text_input[0].set_value("no matching area").run()
     assert "No neighborhoods match" in app.info[0].value
     app.radio(key="heatwise_view").set_value("Community resources").run()
-    assert "Community resources" in [heading.value for heading in app.header]
+    assert "Community Action" in [heading.value for heading in app.header]
     assert not app.exception
 
 
