@@ -159,3 +159,17 @@ def demo_data() -> pd.DataFrame:
         "neighborhood": ["Example North", "Example Riverside", "Example Central", "Example East", "Example South", "Example West"],
         "hvi": [5, 4, 3, 2, 1, 4],
     })
+
+
+def neighborhood_outline(feature: dict) -> tuple[list, list]:
+    """Flatten official polygon exteriors with gaps between disconnected parts."""
+    geometry = feature["geometry"]
+    polygons = [geometry["coordinates"]] if geometry["type"] == "Polygon" else geometry["coordinates"]
+    longitude, latitude = [], []
+    for polygon in polygons:
+        for lon, lat, *_ in polygon[0]:
+            longitude.append(lon)
+            latitude.append(lat)
+        longitude.append(None)
+        latitude.append(None)
+    return longitude, latitude

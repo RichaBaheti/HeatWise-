@@ -14,7 +14,7 @@ from canopy import CANOPY_LAYER, CANOPY_YEAR, join_canopy, load_canopy
 from data_utils import (
     BOROUGHS, BOUNDARY_DATASET_PAGE, DATASET_PAGE, HVI_LEVELS, HVI_YEAR,
     SNAPSHOT_DATE, SURFACE_TEMP_DATE, compare_neighborhoods,
-    demo_data, filter_neighborhoods, load_boundaries, load_nyc_data, prepare_hvi,
+    demo_data, filter_neighborhoods, load_boundaries, load_nyc_data, neighborhood_outline, prepare_hvi,
 )
 
 from insights import canopy_benchmark, show_canopy_explorer, show_neighborhood_profile
@@ -200,6 +200,11 @@ def show_comparison(data, mode):
         st.plotly_chart(chart, alt="Scatter chart of vegetation and HVI. Values are in the comparison table.")
 
 
+def open_mapped_profile(code: str):
+    st.session_state["profile_area"] = code
+    st.session_state["heatwise_view"] = "Neighborhood profiles"
+
+
 def show_map(data, mode):
     st.header("Neighborhood map")
     if mode == OFFICIAL:
@@ -209,8 +214,8 @@ def show_map(data, mode):
             st.warning("NYC boundaries could not be loaded. Neighborhood scores are still available in Overview.")
             return
 
-        codes = {feature["properties"]["NTA2020"] for feature in geojson["features"]}
-        mapped = data[data.nta_code.isin(codes)]
+        features = {feature["properties"]["NTA2020"]: feature for feature in geojson["features"]}
+        mapped = data[data.nta_code.isin(features)]
         omitted = len(data) - len(mapped)
         if omitted:
             st.warning(f"{omitted} filtered neighborhoods have no matching boundary.")
@@ -234,6 +239,25 @@ def show_map(data, mode):
             ),
             hovertemplate="%{text}<br>%{location} · HVI %{z}<extra></extra>",
         ))
+        st.caption("Neighborhood Tabulation Areas (NTAs) are City Planning statistical boundaries. They can include parks and other non-residential land and may differ from locally used neighborhood names.")
+        labels = {row.nta_code: f"{row.neighborhood} ({row.nta_code})" for row in mapped.itertuples()}
+        code = st.selectbox("Highlight a mapped neighborhood", sorted(labels, key=labels.get),
+                            format_func=labels.__getitem__, index=None, placeholder="Search by neighborhood or NTA code")
+        if code is not None:
+            lon, lat = neighborhood_outline(features[code])
+            for color, width in [("#ffffff", 6), ("#173b62", 3)]:
+                fig.add_trace(go.Scattermap(
+                    lon=lon, lat=lat, mode="lines", line=dict(color=color, width=width),
+                    hoverinfo="skip", showlegend=False, name="Selected neighborhood outline",
+                ))
+            score = mapped.loc[mapped.nta_code.eq(code), "hvi"].iloc[0]
+            insights = available_insights()
+            canopy = float("nan") if insights is None else insights.loc[insights.nta_code.eq(code), "canopy_pct"].iloc[0]
+            cover = "Unavailable" if pd.isna(canopy) else f"{canopy:.2f}%"
+            st.write(f"**Selected: {labels[code]}** · {HVI_YEAR} HVI {score} of 5 · {CANOPY_YEAR} tree canopy: {cover}")
+            st.caption("The outlined boundary shows the selected statistical area. HVI is a relative category and canopy is a share of land.")
+            st.button("Open selected neighborhood profile", on_click=open_mapped_profile, args=(code,))
+
         fig.update_layout(
             map=dict(style="white-bg", center=dict(lat=40.708, lon=-73.974), zoom=8.55),
             height=480, margin=dict(l=4, r=4, t=4, b=4),
@@ -245,13 +269,15 @@ def show_map(data, mode):
         )
         st.plotly_chart(
             fig, config={"scrollZoom": False},
-            alt="NYC neighborhood areas colored by HVI. All map values are available in the table below.",
+            alt=(f"NYC neighborhood areas colored by HVI. Selected outline: {labels[code]}." if code else
+                 "NYC neighborhood areas colored by HVI. All map values are available in the table below."),
         )
         with st.expander("View mapped scores as a table"):
             show_table(mapped[["neighborhood", "nta_code", "borough", "hvi"]])
         st.markdown(
             f"Scores from the [NYC Health Department]({DATASET_PAGE}). "
-            f"Boundaries from [NYC City Planning’s 2020 NTA dataset]({BOUNDARY_DATASET_PAGE})."
+            f"Boundaries from [NYC City Planning’s 2020 NTA dataset]({BOUNDARY_DATASET_PAGE}). "
+            "[NYC Council Heat and Cooling Equity map](https://council.nyc.gov/data/heat/) offers separate historical surface-temperature context."
         )
         return
 

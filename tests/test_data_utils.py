@@ -86,3 +86,15 @@ def test_documented_vegetation_header_is_available_for_uploaded_comparison():
     prepared = prepare_hvi(raw)
     assert prepared.vegetation_pct.iloc[0] == 30
     assert pd.isna(prepared.vegetation_pct.iloc[1])
+
+
+def test_map_outline_uses_real_multipart_coordinates_without_connecting_parts():
+    from data_utils import load_boundaries, neighborhood_outline
+
+    collection = load_boundaries()
+    feature = next(item for item in collection["features"] if item["geometry"]["type"] == "MultiPolygon")
+    longitudes, latitudes = neighborhood_outline(feature)
+    count = len(feature["geometry"]["coordinates"])
+    first = feature["geometry"]["coordinates"][0][0][0]
+    assert (longitudes[0], latitudes[0]) == tuple(first[:2])
+    assert longitudes.count(None) == latitudes.count(None) == count

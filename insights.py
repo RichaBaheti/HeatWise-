@@ -24,7 +24,7 @@ def show_neighborhood_profile(neighborhoods: pd.DataFrame, matched: pd.DataFrame
     labels = {row.nta_code: f"{row.neighborhood} ({row.nta_code})" for row in neighborhoods.itertuples()}
     code = st.selectbox(
         "Choose a neighborhood", sorted(labels, key=labels.get), format_func=labels.__getitem__,
-        index=None, placeholder="Search by name or NTA code",
+        index=None, placeholder="Search by name or NTA code", key="profile_area",
     )
     if code is None:
         st.info("Choose a neighborhood to see its score, tree cover, and source dates.")
