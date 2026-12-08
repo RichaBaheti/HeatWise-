@@ -2,7 +2,9 @@
 
 - Version target: v0.1
 - Sprint: HW-SPRINT-001
-- Current milestone: HW-001
-- Latest commit: initial local history pending
-- Starter archive verified and extracted. No Git metadata was bundled.
-- Next: install dependencies, run baseline tests, and launch Streamlit.
+- Completed: HW-001
+- Latest verified implementation commit: 
+- Foundation: original app and tests preserved, Python 3.11 dependencies pinned, local Git initialized.
+- Verification: four baseline tests passed, Streamlit HTTP health returned ok, and AppTest passed the offline error and fictional demo flows.
+- Known defects: starter's Socrata request returned HTTP 503 in this environment. Streamlit warned about a deprecated width argument.
+- Next: HW-002 official HVI integration.
