@@ -152,8 +152,4 @@ def demo_data() -> pd.DataFrame:
     return pd.DataFrame({
         "neighborhood": ["Example North", "Example Riverside", "Example Central", "Example East", "Example South", "Example West"],
         "hvi": [5, 4, 3, 2, 1, 4],
-        "vegetation_pct": [9, 17, 26, 35, 47, 20],
-        "surface_temp_f": [105, 101, 98, 94, 91, 100],
-        "latitude": [40.82, 40.79, 40.75, 40.72, 40.68, 40.76],
-        "longitude": [-73.93, -73.98, -73.95, -73.88, -73.99, -74.02]
     })

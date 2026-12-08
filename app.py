@@ -1,133 +1,266 @@
-"""HeatWise: a public-data neighborhood heat vulnerability explorer."""
+"""HeatWise, a public-data neighborhood heat vulnerability explorer."""
 from __future__ import annotations
-import io
+
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
-from data_utils import DATASET_PAGE, HVI_LEVELS, SNAPSHOT_DATE, demo_data, filter_neighborhoods, load_nyc_data, prepare_hvi
 
-st.set_page_config(page_title="HeatWise | Neighborhood Heat Explorer", page_icon="🌳", layout="wide")
-st.markdown("""<style>
-.block-container {padding-top: 2rem; max-width: 1200px}
-.hero {padding:1.4rem 1.6rem;background:linear-gradient(110deg,#123e35,#25795d);border-radius:18px;color:white;margin-bottom:1rem}
-.hero h1 {color:white;margin:0;font-size:2.7rem}.hero p {font-size:1.04rem;margin:0.5rem 0 0;color:#e0f2eb}
-.smallnote{font-size:0.9rem;color:#6b7280}
-</style>""", unsafe_allow_html=True)
-st.markdown('<div class="hero"><h1>🌳 HeatWise</h1><p>Explore neighborhood heat vulnerability. Find patterns. Inform local action.</p></div>', unsafe_allow_html=True)
+from data_utils import (
+    BOROUGHS, DATASET_PAGE, HVI_LEVELS, SNAPSHOT_DATE, compare_neighborhoods,
+    demo_data, filter_neighborhoods, load_boundaries, load_nyc_data, prepare_hvi,
+)
 
-@st.cache_data(ttl=3600, show_spinner=False)
-def load_official():
+OFFICIAL = "NYC official dataset"
+UPLOAD = "Upload CSV"
+DEMO = "Fictional demo"
+HVI_COLORS = ["#f5dfa1", "#e6b66c", "#cf8655", "#ac5356", "#782f54"]
+COLUMNS = {
+    "neighborhood": "Neighborhood",
+    "nta_code": "NTA code",
+    "borough": "Borough",
+    "hvi": st.column_config.NumberColumn("HVI (1–5)", format="%d"),
+    "vegetation_pct": st.column_config.NumberColumn("Vegetation (%)", format="%.1f"),
+    "surface_temp_f": st.column_config.NumberColumn("Surface temperature (°F)", format="%.1f"),
+}
+
+
+@st.cache_data
+def official_data():
     return load_nyc_data()
 
-with st.sidebar:
-    st.header("Explore data")
-    mode = st.radio("Data source", ["NYC official dataset", "Upload CSV", "Fictional demo"], index=0)
-    st.caption("Official data is historical, not a live weather report.")
-    uploaded = st.file_uploader("Choose a CSV", type="csv") if mode == "Upload CSV" else None
-    st.markdown("---")
-    st.markdown("**What does HVI mean?**")
-    st.caption("Heat Vulnerability Index: 1 = lowest relative vulnerability, 5 = highest. It is not a temperature measurement or a prediction.")
-    st.markdown(f"[NYC dataset and definitions]({DATASET_PAGE})")
 
-status = ""
-if mode == "NYC official dataset":
-    try:
-        df = load_official()
-        status = f"NYC HEALTH DEPARTMENT · HISTORICAL SNAPSHOT · DOWNLOADED {SNAPSHOT_DATE}"
-    except (OSError, ValueError):
-        st.error("The official NYC snapshot could not be read.")
-        st.info("Use **Fictional demo** to explore the app offline, or upload a CSV. No fallback is silently presented as real data.")
-        st.stop()
-elif mode == "Upload CSV":
-    if uploaded is None:
-        st.info("Upload a CSV with `neighborhood` and `hvi` (1–5). Optional columns: `vegetation_pct`, `surface_temp_f`, `latitude`, `longitude`.")
-        st.download_button("Download sample CSV format (fictional values)", demo_data().to_csv(index=False).encode(), "heatwise_example_format.csv", "text/csv")
-        st.stop()
-    try:
-        df = prepare_hvi(pd.read_csv(uploaded))
-        status = "USER-UPLOADED DATA · VERIFY SOURCE"
-    except (OSError, ValueError) as exc:
-        st.error(f"Invalid CSV: {exc}")
-        st.stop()
-else:
-    df = demo_data()
-    status = "FICTIONAL DEMO · NOT REAL MEASUREMENTS"
+@st.cache_data
+def official_boundaries():
+    return load_boundaries()
 
-st.warning(f"**Data status:** {status}") if mode != "NYC official dataset" else st.success(f"**Data status:** {status}")
 
-hvi_choices = st.multiselect("Filter vulnerability levels", [1, 2, 3, 4, 5], default=[1, 2, 3, 4, 5], format_func=lambda v: f"{v} — {'lowest' if v == 1 else 'highest' if v == 5 else 'intermediate'}")
-search = st.text_input("Find a neighborhood", placeholder="Search by neighborhood name")
-filtered = filter_neighborhoods(df, hvi_choices, search)
-if filtered.empty:
-    st.info("No neighborhoods match these filters. Adjust your selections.")
-    st.stop()
+def show_table(data):
+    st.dataframe(data, column_config=COLUMNS, hide_index=True)
 
-left, middle, right = st.columns(3)
-left.metric("Neighborhoods shown", f"{len(filtered):,}")
-middle.metric("Highest HVI in selection", f"{filtered.hvi.max()} / 5")
-right.metric("Neighborhoods with HVI 4–5", f"{filtered.hvi.ge(4).sum():,}")
 
-overview, compare, map_tab, methods = st.tabs(["📊 Overview", "🔎 Compare", "🗺️ Map", "📖 Methods & action"])
+def show_overview(data, mode):
+    st.subheader("How scores are distributed")
+    counts = data.hvi.value_counts().reindex(HVI_LEVELS, fill_value=0)
+    chart = go.Figure(go.Bar(
+        x=list(HVI_LEVELS), y=counts.tolist(), marker_color=HVI_COLORS,
+        text=counts.tolist(), textposition="outside",
+        hovertemplate="HVI %{x} · %{y} neighborhoods<extra></extra>",
+    ))
+    chart.update_layout(xaxis_title="HVI score", yaxis_title="Neighborhoods", height=310)
+    chart.update_xaxes(tickmode="array", tickvals=list(HVI_LEVELS))
+    chart.update_yaxes(range=[0, max(counts) * 1.25 + 0.5], rangemode="tozero")
+    summary = ", ".join(f"HVI {score}: {count}" for score, count in counts.items())
+    st.plotly_chart(chart, alt=f"Neighborhood counts by HVI score. {summary}.")
+    st.caption(summary)
 
-with overview:
-    a, b = st.columns([1, 1.6])
-    with a:
-        counts = filtered.hvi.value_counts().reindex([1, 2, 3, 4, 5], fill_value=0).reset_index()
-        counts.columns = ["HVI", "Neighborhoods"]
-        fig = px.bar(counts, x="HVI", y="Neighborhoods", color="HVI", color_continuous_scale="YlOrRd", title="Neighborhoods by vulnerability level")
-        fig.update_layout(coloraxis_showscale=False, xaxis=dict(dtick=1))
-        st.plotly_chart(fig, use_container_width=True)
-    with b:
-        top = filtered.sort_values(["hvi", "neighborhood"], ascending=[False, True]).head(15)
-        fig = px.bar(top.sort_values("hvi"), x="hvi", y="neighborhood", orientation="h", color="hvi", range_color=[1,5], color_continuous_scale="YlOrRd", title="Highest vulnerability among selected neighborhoods", labels={"hvi": "HVI (1–5)", "neighborhood": "Neighborhood"})
-        fig.update_layout(coloraxis_showscale=False, yaxis_title="")
-        st.plotly_chart(fig, use_container_width=True)
-    st.dataframe(filtered, use_container_width=True, hide_index=True)
-    st.download_button("⬇️ Download filtered results as CSV", filtered.to_csv(index=False).encode(), "heatwise_filtered_results.csv", "text/csv")
+    st.subheader("Filtered neighborhood data")
+    show_table(data)
+    export = data.copy()
+    if mode == UPLOAD:
+        names = export.neighborhood.astype("string")
+        formula = names.str.match(r"^\s*[=+@-]", na=False)
+        export["neighborhood"] = names.where(~formula, "'" + names)
+    export["data_source"] = mode
+    if mode == OFFICIAL:
+        export["snapshot_downloaded"] = SNAPSHOT_DATE
+    st.download_button(
+        "Download filtered CSV", export.to_csv(index=False).encode("utf-8"),
+        file_name="heatwise_filtered_results.csv", mime="text/csv",
+    )
 
-with compare:
-    names = filtered.neighborhood.tolist()
-    selected = st.multiselect("Select 2–8 neighborhoods", names, default=names[:min(5,len(names))], max_selections=8)
-    if selected:
-        subset = filtered[filtered.neighborhood.isin(selected)].copy()
-        fig = px.bar(subset, x="neighborhood", y="hvi", color="hvi", range_color=[1,5], color_continuous_scale="YlOrRd", title="Heat vulnerability comparison", labels={"neighborhood":"Neighborhood", "hvi":"HVI"})
-        fig.update_yaxes(range=[0,5.5], dtick=1)
-        st.plotly_chart(fig, use_container_width=True)
-        if "vegetation_pct" in subset.columns and subset.vegetation_pct.notna().any():
-            fig = px.scatter(subset.dropna(subset=["vegetation_pct"]), x="vegetation_pct", y="hvi", hover_name="neighborhood", title="Vegetation coverage vs. vulnerability (descriptive only)", labels={"vegetation_pct": "Vegetation cover (%)", "hvi": "HVI (1–5)"})
-            st.plotly_chart(fig, use_container_width=True)
-        if "surface_temp_f" in subset.columns and subset.surface_temp_f.notna().any():
-            st.caption("Surface temperature, if supplied, is not the same as air temperature. Source observation date and measurement methods matter.")
-            st.dataframe(subset[["neighborhood", "hvi", "surface_temp_f"]], hide_index=True, use_container_width=True)
+
+def show_comparison(data):
+    st.subheader("Compare neighborhoods")
+    key = "nta_code" if "nta_code" in data else "neighborhood"
+    labels = data.set_index(key).neighborhood.to_dict()
+    if key == "nta_code":
+        labels = {code: f"{name} ({code})" for code, name in labels.items()}
+    options = sorted(labels, key=labels.get)
+    selection = st.multiselect(
+        "Choose up to 8 neighborhoods", options, format_func=labels.__getitem__, max_selections=8,
+    )
+    if not selection:
+        st.info("Choose neighborhoods from the filtered results to compare their scores.")
+        return
+
+    selected = compare_neighborhoods(data, selection)
+    names = selected[key].map(labels)
+    chart = go.Figure(go.Bar(
+        x=selected.hvi, y=names, orientation="h", text=selected.hvi,
+        textposition="outside", marker_color=[HVI_COLORS[score - 1] for score in selected.hvi],
+        hovertemplate="%{y} · HVI %{x}<extra></extra>",
+    ))
+    chart.update_layout(xaxis_title="HVI score", height=max(275, len(selected) * 45 + 145))
+    chart.update_xaxes(range=[0, 5.6], tickmode="array", tickvals=[0, *HVI_LEVELS])
+    chart.update_yaxes(autorange="reversed", automargin=True)
+    scores = ", ".join(f"{name}: {score}" for name, score in zip(names, selected.hvi))
+    st.plotly_chart(chart, alt=f"Heat vulnerability scores. {scores}.")
+    show_table(selected)
+
+    if "vegetation_pct" in selected and selected.vegetation_pct.notna().any():
+        points = selected.dropna(subset=["vegetation_pct"])
+        chart = px.scatter(
+            points, x="vegetation_pct", y="hvi", hover_name="neighborhood",
+            labels={"vegetation_pct": "Vegetation cover (%)", "hvi": "HVI score"},
+        )
+        chart.update_yaxes(range=[0.5, 5.5], tickmode="array", tickvals=list(HVI_LEVELS))
+        st.caption("Vegetation and HVI shown together for description. Vegetation is already an input to the index.")
+        st.plotly_chart(chart, alt="Scatter chart of vegetation and HVI. Values are in the comparison table.")
+
+
+def show_map(data, mode):
+    st.subheader("Neighborhood map")
+    if mode == OFFICIAL:
+        try:
+            geojson = official_boundaries()
+        except (OSError, ValueError):
+            st.warning("NYC boundaries could not be loaded. Neighborhood scores are still available in Overview.")
+            return
+
+        codes = {feature["properties"]["NTA2020"] for feature in geojson["features"]}
+        mapped = data[data.nta_code.isin(codes)]
+        omitted = len(data) - len(mapped)
+        if omitted:
+            st.warning(f"{omitted} filtered neighborhoods have no matching boundary.")
+        if mapped.empty:
+            return
+
+        colorscale = [
+            [edge, color]
+            for index, color in enumerate(HVI_COLORS)
+            for edge in (index / len(HVI_COLORS), (index + 1) / len(HVI_COLORS))
+        ]
+        fig = go.Figure(go.Choroplethmap(
+            geojson=geojson, featureidkey="properties.NTA2020",
+            locations=mapped.nta_code, z=mapped.hvi, zmin=0.5, zmax=5.5,
+            text=mapped.neighborhood, colorscale=colorscale,
+            marker=dict(opacity=1, line=dict(width=0.8, color="#59433d")),
+            colorbar=dict(title="HVI", tickmode="array", tickvals=list(HVI_LEVELS), thickness=15),
+            hovertemplate="%{text}<br>%{location} · HVI %{z}<extra></extra>",
+        ))
+        fig.update_layout(
+            map=dict(style="white-bg", center=dict(lat=40.708, lon=-73.974), zoom=8.55),
+            height=480, margin=dict(l=4, r=4, t=4, b=4),
+        )
+        st.caption("2020 Neighborhood Tabulation Areas. HVI 1 is lowest and HVI 5 is highest. Hover or pan to explore.")
+        st.plotly_chart(
+            fig, config={"scrollZoom": False},
+            alt="NYC neighborhood areas colored by HVI. All map values are available in the table below.",
+        )
+        with st.expander("View mapped scores as a table"):
+            show_table(mapped[["neighborhood", "nta_code", "borough", "hvi"]])
+        return
+
+    if mode == UPLOAD and {"latitude", "longitude"} <= set(data.columns):
+        points = data[data.latitude.between(-90, 90) & data.longitude.between(-180, 180)]
+        if not points.empty:
+            st.caption(f"Showing {len(points)} of {len(data)} records with valid supplied coordinates. Markers indicate location.")
+            st.map(points, latitude="latitude", longitude="longitude", size=75, color="#ac5356")
+            show_table(points[["neighborhood", "hvi", "latitude", "longitude"]])
+            return
+    st.info("A map is available for the NYC dataset or uploads with valid coordinates.")
+
+
+def show_methods():
+    st.subheader("How to interpret HVI")
+    st.write("HVI groups neighborhood vulnerability into five ordered levels. A gap of one level has no fixed meaning in degrees or change in risk. Scores reflect area-level patterns and should not be used to infer individual risk.")
+    st.write("NYC’s published index combines environmental and social factors including surface temperature, vegetation, income, home air conditioning, and racial inequities in access to heat-protective resources.")
+    st.write("Displayed surface temperature, where provided, refers to the ground surface. The official satellite observation is from August 27, 2020.")
+    st.subheader("Using the findings")
+    st.write("Discuss local priorities with residents and community groups. Explore shade, cooling spaces, and drinking water access, and measure any changes after an intervention.")
+    st.markdown(f"[NYC Health Department methodology and data]({DATASET_PAGE})")
+    st.markdown("[NYC City Planning neighborhood boundary catalog](https://data.cityofnewyork.us/d/9nt8-h7nd)")
+
+
+def main():
+    st.set_page_config(page_title="HeatWise | NYC Heat Vulnerability", page_icon="🌳", layout="wide")
+    st.markdown("""
+        <style>
+        .block-container {max-width: 1120px; padding-top: 3.25rem;}
+        .heatwise-intro {padding: 1.35rem 1.7rem; background: #123e35;
+            border-radius: 1rem; margin-bottom: .7rem;}
+        .heatwise-intro h1 {color: #fff; font-size: clamp(2rem, 6vw, 3rem); padding: 0; margin: 0;}
+        .heatwise-intro p {color: #e5f1e8; margin: .5rem 0 0;}
+        @media (max-width: 640px) {
+            .block-container {padding-inline: 1rem;}
+            .heatwise-intro {padding: 1rem;}
+        }
+        </style>
+        <div class="heatwise-intro">
+          <h1>HeatWise</h1>
+          <p>Explore New York City’s neighborhood heat vulnerability.</p>
+        </div>
+        """, unsafe_allow_html=True)
+    st.write("NYC’s Heat Vulnerability Index (HVI) describes **relative vulnerability to extreme heat** on a scale from 1 to 5. It does not measure temperature or forecast weather.")
+
+    with st.sidebar:
+        st.header("Data source")
+        mode = st.radio("Choose a dataset", [OFFICIAL, UPLOAD, DEMO])
+        st.markdown(f"[NYC Health Department source]({DATASET_PAGE})")
+
+    if mode == OFFICIAL:
+        try:
+            data = official_data()
+        except (OSError, ValueError):
+            st.error("The official NYC snapshot could not be read.")
+            st.info("Select Fictional demo or Upload CSV in the sidebar to continue.")
+            return
+        st.caption(f"NYC Health Department · 2023 HVI · 2020 NTA geography · Snapshot downloaded {SNAPSHOT_DATE}")
+    elif mode == UPLOAD:
+        st.warning("User-uploaded data. Verify its source before interpreting the results.")
+        uploaded = st.file_uploader("Upload a neighborhood CSV", type="csv", max_upload_size=10)
+        st.caption("Required columns: neighborhood and hvi (integer 1–5). Optional: vegetation_pct, surface_temp_f, latitude, longitude.")
+        if uploaded is None:
+            st.download_button(
+                "Download fictional sample CSV",
+                demo_data()[["neighborhood", "hvi"]].to_csv(index=False),
+                "heatwise_example_format.csv", "text/csv",
+            )
+            return
+        try:
+            raw = pd.read_csv(uploaded)
+            data = prepare_hvi(raw)
+        except (OSError, ValueError) as exc:
+            st.error(f"Invalid CSV: {exc}")
+            return
+        skipped = len(raw) - len(data)
+        if skipped:
+            st.warning(f"Skipped {skipped} invalid or duplicate rows.")
     else:
-        st.info("Choose one or more neighborhoods to compare.")
+        st.warning("Fictional demo with example scores. Do not use these values as research findings.")
+        data = demo_data()
 
-with map_tab:
-    if {"latitude","longitude"}.issubset(filtered.columns):
-        pts = filtered.dropna(subset=["latitude","longitude"])
-        pts = pts[pts.latitude.between(-90,90) & pts.longitude.between(-180,180)]
-        if len(pts):
-            st.map(pts, latitude="latitude", longitude="longitude", size=75, color="#d97732")
-            st.caption("Map markers represent supplied coordinates, not neighborhood boundaries. Marker size and color do not encode risk. See HVI scores in the table.")
-            st.dataframe(pts[["neighborhood","hvi","latitude","longitude"]], hide_index=True, use_container_width=True)
-        else:
-            st.info("No valid coordinates in this dataset.")
-    else:
-        st.info("The current dataset has no verified latitude/longitude coordinates. Upload a CSV with neighborhood centroid coordinates to enable the pin map. No locations are fabricated.")
+    st.subheader("Filter neighborhoods")
+    first, second = st.columns(2)
+    query = first.text_input("Search neighborhood or NTA code" if mode == OFFICIAL else "Search neighborhood")
+    levels = second.multiselect("HVI levels", HVI_LEVELS, default=HVI_LEVELS, key="hvi_levels")
+    boroughs = st.multiselect("Boroughs", sorted(BOROUGHS.values()), help="Leave blank to show all boroughs.") if mode == OFFICIAL else []
+    filtered = filter_neighborhoods(data, levels, query, boroughs or None)
+    if filtered.empty:
+        st.info("No neighborhoods match these filters. Change the search, boroughs, or HVI levels.")
+        return
 
-with methods:
-    st.subheader("Understanding the index")
-    st.write("NYC's Heat Vulnerability Index is an ordinal score from 1 (lowest relative heat vulnerability) to 5 (highest). It combines social and environmental characteristics including surface temperature, vegetation, income, and access to home air conditioning. The city's methodology also accounts for population-level inequities.")
-    st.write("**Do not interpret HVI 5 as five times as risky as HVI 1.** HVI scores compare relative vulnerability; they are not measured air temperatures, causality estimates, or a forecast for an individual street.")
-    st.subheader("What communities can do")
-    st.markdown("""- Discuss high-vulnerability areas with residents and community groups before selecting projects.
-- Investigate shade, access to cooling spaces, and safe public drinking water.
-- Work with local parks departments to assess where planting and maintaining trees is feasible.
-- Check accessibility, pedestrian conditions, soil, underground utilities, and maintenance needs on site.
-- Document interventions and measure outcomes rather than claiming tree planting will produce a specific temperature reduction.""")
-    st.caption("Do not use this dashboard alone for emergency, clinical, or land-use decisions.")
-    st.markdown(f"**Source:** [NYC Open Data — Heat Vulnerability Index Rankings]({DATASET_PAGE})")
-    st.markdown("**Suggested citation:** NYC Department of Health and Mental Hygiene, Heat Vulnerability Index Rankings, accessed on the date you downloaded the data. Include original source years in research reports.")
+    left, middle, right = st.columns(3)
+    left.metric("Neighborhoods shown", f"{len(filtered):,}")
+    middle.metric("Highest HVI shown", f"{filtered.hvi.max()} / 5")
+    right.metric("HVI scores of 4–5", f"{filtered.hvi.ge(4).sum():,}")
 
-st.divider()
-st.caption("HeatWise · Open-source educational prototype · No live forecasts · No invented impact claims")
+    overview, comparison, geographic, methods = st.tabs(
+        ["Overview", "Compare", "Map", "Methods"], key="explorer_tab", on_change="rerun",
+    )
+    if overview.open:
+        with overview:
+            show_overview(filtered, mode)
+    if comparison.open:
+        with comparison:
+            show_comparison(filtered)
+    if geographic.open:
+        with geographic:
+            show_map(filtered, mode)
+    if methods.open:
+        with methods:
+            show_methods()
+
+
+main()
