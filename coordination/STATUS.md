@@ -52,4 +52,6 @@
 ## HW-SPRINT-006
 
 - HW-025 complete: Session-only activity records, CRUD, and validated JSON restore (`ef6319992c2e8cb629a957ea4f88d2f1d42ec210`). The v0.4 baseline passed 68 tests and four Chrome suites. The tracker build passed 90 pytest tests, including confirmation, CRUD, round-trip, size, malformed JSON, missing counts and provenance.
-- Next: HW-026 self-reported impact dashboard.
+
+- HW-026 complete: Filtered self-reported KPIs, category and timeline charts, neighborhood totals, and summary CSV (`88dfd78916148d00aa77d029645684ebbcc32fbb`). 93 tests passed. Aggregation tests confirmed known zero versus unknown, coverage counts, filter combinations, grouping, and CSV provenance.
+- Next: HW-027 connect the planner and tracker without creating a record automatically.
