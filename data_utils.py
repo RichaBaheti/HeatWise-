@@ -14,6 +14,9 @@ import pandas as pd
 DATASET_PAGE = "https://a816-dohbesp.nyc.gov/IndicatorPublic/data-features/hvi/"
 DATA_DIR = Path(__file__).resolve().parent / "data"
 SNAPSHOT_DATE = "2026-12-08"
+HVI_YEAR = 2023
+SURFACE_TEMP_DATE = "2020-08-27"
+BOUNDARY_DATASET_PAGE = "https://data.cityofnewyork.us/d/9nt8-h7nd"
 HVI_LEVELS = (1, 2, 3, 4, 5)
 BOROUGHS = {
     "BX": "Bronx", "BK": "Brooklyn", "MN": "Manhattan",
@@ -53,13 +56,13 @@ def prepare_hvi(raw: pd.DataFrame) -> pd.DataFrame:
     name = raw[name_col or code_col].astype("string").str.strip()
     if code_col is not None and name_col is not None:
         name = name.mask(name.fillna("").eq(""), raw[code_col].astype("string").str.strip())
-    scores = pd.to_numeric(raw[score_col], errors="coerce")
+    scores = pd.to_numeric(raw[score_col].astype("string"), errors="coerce")
     out = pd.DataFrame({"neighborhood": name, "hvi": scores})
     out = out[out.hvi.isin(HVI_LEVELS) & out.neighborhood.fillna("").ne("")].copy()
     if out.empty:
         raise ValueError("No valid HVI scores from 1 through 5 were found.")
     for target, exact, contains in [
-        ("vegetation_pct", ("vegetative_cover", "vegetative_cover_percent", "percent_vegetative_cover", "percent_vegetation", "pct_vegetative_cover", "green_space"), ()),
+        ("vegetation_pct", ("vegetation_pct", "vegetative_cover", "vegetative_cover_percent", "percent_vegetative_cover", "percent_vegetation", "pct_vegetative_cover", "green_space"), ()),
         ("surface_temp_f", ("surface_temp_f",), ()),
     ]:
         c = find_column(cols, exact, contains)
@@ -69,6 +72,8 @@ def prepare_hvi(raw: pd.DataFrame) -> pd.DataFrame:
         c = find_column(cols, exact)
         if c:
             out[target] = pd.to_numeric(raw.loc[out.index, c], errors="coerce")
+    if "vegetation_pct" in out:
+        out["vegetation_pct"] = out.vegetation_pct.where(out.vegetation_pct.between(0, 100))
     out["hvi"] = out.hvi.astype(int)
     # A unique neighborhood may appear more than once in an external file.
     out = out.drop_duplicates(subset=["neighborhood"]).sort_values(["hvi", "neighborhood"], ascending=[False, True]).reset_index(drop=True)

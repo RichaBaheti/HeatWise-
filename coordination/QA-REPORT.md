@@ -27,3 +27,17 @@ Linux dependency resolution passed a pip dry run with `--ignore-installed --only
 ## Release boundaries
 
 Git history is local. GitHub authentication is unresolved, no remote is configured, and no hosted or public release has been attempted. The README documents Community Cloud configuration and hosted acceptance checks. NYC scores remain a dated historical snapshot. The uploaded-point basemap can depend on external tiles.
+
+## HW-SPRINT-002 source verification
+
+Compared the bundled NYC Health CSV with [Health Department indicator 2411](https://github.com/nychealth/EHDP-data/blob/production/indicators/data/2411.json). Mapped indicator GeoID values to published NTACode values via the CSV’s GEOCODE field. All 197 unique NTA scores matched. The CSV contains an extra GEOCODE for the same Kingsbridge-Marble Hill score. Verified all 197 NTA codes against the bundled City Planning boundaries. The [EquityNYC indicator](https://equity.nyc.gov/domains/core-infrastructure-and-environment/heat-vulnerability-index) identifies 2023 and NTA2020, and the [Open Data catalog](https://catalog.data.gov/dataset/heat-vulnerability-index-rankings) lists June 17, 2024 as its issue date and August 27, 2020 as the satellite surface temperature observation date.
+
+Local prepublication audit verified the unchanged v0.1 tag and scanned 44 then-reachable blobs for private-key headers, common provider tokens, credential-bearing URLs, likely secret assignments, user-directory paths and email strings. Filename and size review covered all tracked paths and reachability from existing history. No content matches were found. Existing Git author/committer metadata contains a work email and needs approval before unchanged history is made public. No remote was configured.
+
+The planned Astoria pilot tasks were dry-run using the bundled snapshot. Four results were confirmed, with HVI 2 for Astoria (Central) and 3 for Old Astoria-Hallets Point. All four joined to boundaries and exported to CSV. This was an engineering dry run. The volunteer sessions and questionnaire collection are pending.
+
+### Local browser and accessibility checks
+
+- `python -m pytest -q`: 19 passed. New regressions cover historical date labels, boolean score rejection and vegetation values in uploaded CSVs.
+- `python tests/browser_smoke.py ../heatwise-sprint-002-screens --extended`: passed on Chrome at 1440 and 390 px, including effective caption contrast, keyboard tab activation, mapped scores and attribution, official CSV provenance, and uploaded comparisons. Reviewed the desktop map and mobile overview screenshots.
+- Ran axe-core 4.10.3 using WCAG 2.0/2.1 A and AA rule tags on Overview, Map and Methods at both widths. The first scan reported caption contrast failures caused by Streamlit’s default opacity. The rerun reported zero automatic violations across the six views. Widget ARIA and chart/tab contrast checks still need manual review. Screen-reader and physical-device testing remain pending.

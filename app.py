@@ -7,7 +7,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from data_utils import (
-    BOROUGHS, DATASET_PAGE, HVI_LEVELS, SNAPSHOT_DATE, compare_neighborhoods,
+    BOROUGHS, BOUNDARY_DATASET_PAGE, DATASET_PAGE, HVI_LEVELS, HVI_YEAR,
+    SNAPSHOT_DATE, SURFACE_TEMP_DATE, compare_neighborhoods,
     demo_data, filter_neighborhoods, load_boundaries, load_nyc_data, prepare_hvi,
 )
 
@@ -35,7 +36,9 @@ def official_boundaries():
     return load_boundaries()
 
 
-def show_table(data):
+def show_table(data, official=False):
+    if official and "surface_temp_f" in data:
+        st.caption("Satellite land surface temperature was observed on August 27, 2020. It describes ground surfaces at the time of the observation.")
     st.dataframe(data, column_config=COLUMNS, hide_index=True)
 
 
@@ -58,7 +61,7 @@ def show_overview(data, mode):
     st.caption(summary)
 
     st.header("Filtered neighborhood data")
-    show_table(data)
+    show_table(data, official=mode == OFFICIAL)
     export = data.copy()
     if mode == UPLOAD:
         names = export.neighborhood.astype("string")
@@ -66,6 +69,8 @@ def show_overview(data, mode):
         export["neighborhood"] = names.where(~formula, "'" + names)
     export["data_source"] = mode
     if mode == OFFICIAL:
+        export["hvi_year"] = HVI_YEAR
+        export["surface_temp_observed"] = SURFACE_TEMP_DATE
         export["snapshot_downloaded"] = SNAPSHOT_DATE
     st.download_button(
         "Download filtered CSV", export.to_csv(index=False).encode("utf-8"),
@@ -73,10 +78,10 @@ def show_overview(data, mode):
     )
 
 
-def show_comparison(data):
+def show_comparison(data, mode):
     st.header("Compare neighborhoods")
     key = "nta_code" if "nta_code" in data else "neighborhood"
-    labels = data.set_index(key).neighborhood.to_dict()
+    labels = dict(zip(data[key], data.neighborhood))
     if key == "nta_code":
         labels = {code: f"{name} ({code})" for code, name in labels.items()}
     options = sorted(labels, key=labels.get)
@@ -99,7 +104,7 @@ def show_comparison(data):
     chart.update_yaxes(autorange="reversed", automargin=True)
     scores = ", ".join(f"{name}: {score}" for name, score in zip(names, selected.hvi))
     st.plotly_chart(chart, alt=f"Heat vulnerability scores. {scores}.")
-    show_table(selected)
+    show_table(selected, official=mode == OFFICIAL)
 
     if "vegetation_pct" in selected and selected.vegetation_pct.notna().any():
         points = selected.dropna(subset=["vegetation_pct"])
@@ -108,7 +113,10 @@ def show_comparison(data):
             labels={"vegetation_pct": "Vegetation cover (%)", "hvi": "HVI score"},
         )
         chart.update_yaxes(range=[0.5, 5.5], tickmode="array", tickvals=list(HVI_LEVELS))
-        st.caption("Vegetation and HVI shown together for description. Vegetation is already an input to the index.")
+        if mode == OFFICIAL:
+            st.caption("Vegetation is an input to NYC’s HVI. This chart describes their relationship and cannot isolate a causal effect.")
+        else:
+            st.caption("These values came from the uploaded file. Consult its source to learn how the scores were calculated.")
         st.plotly_chart(chart, alt="Scatter chart of vegetation and HVI. Values are in the comparison table.")
 
 
@@ -139,20 +147,32 @@ def show_map(data, mode):
             locations=mapped.nta_code, z=mapped.hvi, zmin=0.5, zmax=5.5,
             text=mapped.neighborhood, colorscale=colorscale,
             marker=dict(opacity=1, line=dict(width=0.8, color="#59433d")),
-            colorbar=dict(title="HVI", tickmode="array", tickvals=list(HVI_LEVELS), thickness=15),
+            colorbar=dict(
+                title=dict(text="HVI", font=dict(color="#152d24")),
+                tickmode="array", tickvals=list(HVI_LEVELS),
+                tickfont=dict(color="#152d24"), thickness=15,
+            ),
             hovertemplate="%{text}<br>%{location} · HVI %{z}<extra></extra>",
         ))
         fig.update_layout(
             map=dict(style="white-bg", center=dict(lat=40.708, lon=-73.974), zoom=8.55),
             height=480, margin=dict(l=4, r=4, t=4, b=4),
         )
-        st.caption("2020 Neighborhood Tabulation Areas. HVI 1 is lowest and HVI 5 is highest. Hover for scores and pan to explore.")
+        st.caption(
+            "Map legend: 1 is the lowest relative vulnerability group and 5 is the highest. "
+            "Blank areas within NYC may be filtered out or have no published score. "
+            "Use the table below for the same scores without the map."
+        )
         st.plotly_chart(
             fig, config={"scrollZoom": False},
             alt="NYC neighborhood areas colored by HVI. All map values are available in the table below.",
         )
         with st.expander("View mapped scores as a table"):
             show_table(mapped[["neighborhood", "nta_code", "borough", "hvi"]])
+        st.markdown(
+            f"Scores from the [NYC Health Department]({DATASET_PAGE}). "
+            f"Boundaries from [NYC City Planning’s 2020 NTA dataset]({BOUNDARY_DATASET_PAGE})."
+        )
         return
 
     if mode == UPLOAD and {"latitude", "longitude"} <= set(data.columns):
@@ -173,7 +193,7 @@ def show_methods():
     st.header("Using the findings")
     st.write("Discuss local priorities with residents and community groups. Explore shade, cooling spaces, and drinking water access, and measure any changes after an intervention.")
     st.markdown(f"[NYC Health Department methodology and data]({DATASET_PAGE})")
-    st.markdown("[NYC City Planning neighborhood boundary catalog](https://data.cityofnewyork.us/d/9nt8-h7nd)")
+    st.markdown(f"[NYC City Planning neighborhood boundary catalog]({BOUNDARY_DATASET_PAGE})")
 
 
 def main():
@@ -185,6 +205,8 @@ def main():
             border-radius: 1rem; margin-bottom: .7rem;}
         .heatwise-intro h1 {color: #fff; font-size: clamp(2rem, 6vw, 3rem); padding: 0; margin: 0;}
         .heatwise-intro p {color: #e5f1e8; margin: .5rem 0 0;}
+        [data-testid="stCaptionContainer"] {opacity: 1;}
+        [data-testid="stCaptionContainer"] p {color: #40554b;}
         @media (max-width: 640px) {
             .block-container {padding-inline: 1rem;}
             .heatwise-intro {padding: 1rem;}
@@ -209,7 +231,7 @@ def main():
             st.error("The official NYC snapshot could not be read.")
             st.info("Select Fictional demo or Upload CSV in the sidebar to continue.")
             return
-        st.caption(f"NYC Health Department · 2023 HVI · 2020 NTA geography · Snapshot downloaded {SNAPSHOT_DATE}")
+        st.caption(f"Historical {HVI_YEAR} HVI · NYC Health Department · 2020 NTA boundaries · Snapshot downloaded {SNAPSHOT_DATE}")
     elif mode == UPLOAD:
         st.warning("User-uploaded data. Verify its source before interpreting the results.")
         uploaded = st.file_uploader("Upload a neighborhood CSV", type="csv", max_upload_size=10)
@@ -257,7 +279,7 @@ def main():
             show_overview(filtered, mode)
     if comparison.open:
         with comparison:
-            show_comparison(filtered)
+            show_comparison(filtered, mode)
     if geographic.open:
         with geographic:
             show_map(filtered, mode)

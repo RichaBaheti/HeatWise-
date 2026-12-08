@@ -44,3 +44,10 @@ def test_borough_and_hvi_filters_can_be_combined():
     app.multiselect[0].set_value([]).run()
     assert "No neighborhoods match" in app.info[0].value
     assert not app.exception
+
+
+def test_official_dashboard_labels_hvi_and_surface_temperature_dates():
+    app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    captions = [caption.value for caption in app.caption]
+    assert any("Historical 2023 HVI" in caption and "2020 NTA boundaries" in caption for caption in captions)
+    assert any("land surface temperature" in caption and "August 27, 2020" in caption for caption in captions)

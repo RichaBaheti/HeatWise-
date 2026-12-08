@@ -27,6 +27,24 @@ with sync_playwright() as playwright:
     page.goto(BASE)
     expect(page.get_by_role("heading", name="HeatWise", exact=True)).to_be_visible()
     expect(page.get_by_test_id("stMetricValue").first).to_have_text("197")
+    provenance = page.get_by_text("Historical 2023 HVI", exact=False)
+    contrast = provenance.evaluate("""element => {
+        const channel = value => {
+            const s = value / 255;
+            return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+        };
+        let opacity = 1;
+        for (let node = element; node; node = node.parentElement) {
+            opacity *= Number(getComputedStyle(node).opacity);
+        }
+        const rgb = getComputedStyle(element).color.match(/\d+/g).map(Number)
+            .map(value => value * opacity + 255 * (1 - opacity));
+        const luminance = rgb.slice(0, 3).reduce(
+            (sum, value, index) => sum + channel(value) * [0.2126, 0.7152, 0.0722][index], 0
+        );
+        return 1.05 / (0.05 + luminance);
+    }""")
+    assert contrast >= 4.5, f"Official provenance caption contrast on white: {contrast:.2f}"
     expect(page.get_by_text("HVI 1: 37, HVI 2: 40, HVI 3: 40, HVI 4: 40, HVI 5: 40")).to_be_visible()
     search(page, "astoria")
     expect(page.get_by_test_id("stMetricValue").first).to_have_text("4")
@@ -39,6 +57,9 @@ with sync_playwright() as playwright:
     assert len(rows) == 4 and all("astoria" in row["neighborhood"].lower() for row in rows)
     assert {row["data_source"] for row in rows} == {"NYC official dataset"}
     assert {row["snapshot_downloaded"] for row in rows} == {"2026-12-08"}
+    assert {row["hvi_year"] for row in rows} == {"2023"}
+    assert {row["surface_temp_observed"] for row in rows} == {"2020-08-27"}
+    expect(page.get_by_text("Satellite land surface temperature was observed on August 27, 2020.", exact=False)).to_be_visible()
     print("Desktop search and downloaded CSV: passed", flush=True)
 
     page.get_by_role("tab", name="Compare").press("Enter")
@@ -64,6 +85,8 @@ with sync_playwright() as playwright:
 
     page.get_by_role("tab", name="Map").click()
     expect(page.get_by_role("heading", name="Neighborhood map")).to_be_visible()
+    expect(page.get_by_text("Blank areas within NYC may be filtered out or have no published score.", exact=False)).to_be_visible()
+    expect(page.get_by_role("link", name="NYC City Planning’s 2020 NTA dataset")).to_be_visible()
     canvas = page.locator("canvas.maplibregl-canvas")
     expect(canvas).to_be_visible(timeout=20_000)
     page.wait_for_function("Array.from(document.querySelectorAll('.js-plotly-plot')).some(plot => plot.data?.[0]?.locations?.length === 197)")
@@ -96,7 +119,7 @@ with sync_playwright() as playwright:
         expect(page.get_by_text("Invalid CSV:")).to_be_visible()
         uploader.set_input_files({
             "name": "valid.csv", "mimeType": "text/csv",
-            "buffer": b"neighborhood,hvi,latitude,longitude\n=2+2,5,40.71,-73.95\nB,3,99,0\nC,3.5,40.6,-73.9\n",
+            "buffer": b"neighborhood,hvi,latitude,longitude,vegetation_pct\n=2+2,5,40.71,-73.95,30\nB,3,99,0,40\nC,3.5,40.6,-73.9,50\n",
         })
         expect(page.get_by_text("Skipped 1 invalid or duplicate rows.")).to_be_visible()
         expect(page.get_by_test_id("stMetricValue").first).to_have_text("2")
@@ -105,6 +128,11 @@ with sync_playwright() as playwright:
             page.get_by_role("button", name="Download filtered CSV").click()
         with upload_download.value.path().open(encoding="utf-8") as exported:
             assert next(csv.DictReader(exported))["neighborhood"] == "'=2+2"
+        page.get_by_role("tab", name="Compare").press("Enter")
+        page.get_by_test_id("stMultiSelect").filter(has_text="Choose up to 8 neighborhoods").get_by_role("combobox").click()
+        page.get_by_role("option", name="B", exact=True).click()
+        page.keyboard.press("Escape")
+        expect(page.get_by_text("Consult its source to learn how the scores were calculated.", exact=False)).to_be_visible()
         page.get_by_role("tab", name="Map").click()
         expect(page.get_by_text("Showing 1 of 2 records with valid supplied coordinates.")).to_be_visible()
         page.get_by_text("Fictional demo", exact=True).click()

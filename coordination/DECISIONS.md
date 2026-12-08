@@ -5,3 +5,6 @@
 - 2026-12-08 — Bundle the verified NYC Health CSV and City Planning boundary snapshot for deterministic, offline use. The starter's Socrata request returned HTTP 503. Preserve both official artifacts and join by 2020 NTA code. Collapse the two identical display records for the borough-spanning BX0802 and reject conflicting duplicates.
 
 - 2026-12-08 — Use official NTA polygons for the NYC map, with numeric labels and a tabular equivalent. Keep upload and demo modes from the starter, label their provenance, and remove fictional surface temperature and coordinate fields from the demo.
+
+- 2026-12-08 — Preserve the v0.1 release tag and existing history. Continue local sprint work while repository publication and hosted deployment are deferred.
+- 2026-12-08 — Distinguish the 2023 HVI indicator year, 2020 boundary geography, underlying observation dates and snapshot download date in the app and exports. Use a text map legend and retain a table with the same values. Treat the volunteer pilot as usability feedback on the app.

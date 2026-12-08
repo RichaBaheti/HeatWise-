@@ -74,3 +74,15 @@ def test_filter_and_compare_use_stable_nta_codes():
     assert filter_neighborhoods(data, [5], "BX0101", ["Queens"]).empty
     assert filter_neighborhoods(data, [1, 2, 3, 4, 5], "[").empty
     assert compare_neighborhoods(data, ["BX0101"]).hvi.tolist() == [5]
+
+
+def test_boolean_csv_values_are_not_hvi_scores():
+    with pytest.raises(ValueError, match="No valid HVI scores"):
+        prepare_hvi(pd.DataFrame({"neighborhood": ["A", "B"], "hvi": [True, False]}))
+
+
+def test_documented_vegetation_header_is_available_for_uploaded_comparison():
+    raw = pd.DataFrame({"neighborhood": ["A", "B"], "hvi": [5, 4], "vegetation_pct": [30, 250]})
+    prepared = prepare_hvi(raw)
+    assert prepared.vegetation_pct.iloc[0] == 30
+    assert pd.isna(prepared.vegetation_pct.iloc[1])

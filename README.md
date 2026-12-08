@@ -30,7 +30,7 @@ Use these results to frame questions and discuss priorities with residents. For 
 
 Use `neighborhood` and integer `hvi` from 1 to 5. Optional columns are `vegetation_pct`, `surface_temp_f`, `latitude`, and `longitude`. Use paired decimal-degree coordinates for the optional pin map. Uploads are limited to 10 MB. Rows with missing names, invalid scores, or duplicate names are skipped, and uploaded scores are labeled separately from official NYC scores.
 
-The Fictional demo option provides example names and scores for trying the interface. Filtered exports record the selected data source and, for official data, the snapshot download date.
+The Fictional demo option provides example names and scores for trying the interface. Filtered exports record the selected data source. Official exports include the HVI year, the satellite surface-temperature observation date, and the snapshot download date.
 
 ## Verify locally
 
