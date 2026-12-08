@@ -1,7 +1,7 @@
 # Engineering status
 
-- Last completed sprint: HW-SPRINT-003. HW-007 and HW-008 were accepted as locally engineering-complete.
-- Local release: v0.2.
+- Last completed sprint: HW-SPRINT-004. HW-007 and HW-008 were accepted as locally engineering-complete.
+- Local release: v0.3. v0.2 remains tagged at `e8aa2064e2139d726ac53ccb933933958d803913`.
 - Earlier release: v0.1 preserved at `dbe4f19e45b5af54ed31fd1eca66ea883b984d3a`
 - HW-005: Local preflight complete. GitHub access and publication deferred.
 - HW-006: Hosted deployment and acceptance checks deferred.
@@ -32,4 +32,6 @@
 - HW-016 complete: Rule-based comparison narratives and borough-by-HVI canopy summaries (`d7749c7ab3b78ffb8ccd75981935e15aca469793`). 57 pytest tests passed. Tests cover ordered HVI categories, percentage points, ties, missing measures, group medians, and included and excluded counts.
 
 - HW-017 complete: Clear navigation, source dates, coverage, and plain-language methodology (`c5bd93de8670421a63def4681672abd9fa5da546`). 58 tests passed in a clean environment. Chrome verified research methods and accessible navigation within a 390 px viewport. Existing dashboard and canopy browser suites passed with the updated navigation.
-- Next: HW-018 final QA and local release.
+
+- HW-018 complete: Local v0.3 acceptance complete (`fe7aa11859a315fc52d83af556480ed759756a04`). 59 tests passed in a clean Python 3.11 environment. Startup and dependency checks passed. Three Chrome suites passed. All 262 report cases parsed as valid one-page letter PDFs; two were downloaded in Chrome and one inspected visually. Eight axe scans found no automated violations, with some manual checks remaining.
+- Next: Run the prepared volunteer pilot on v0.3. Resolve Git commit-email and canopy reuse questions before any separately authorized publication.
