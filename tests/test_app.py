@@ -51,3 +51,12 @@ def test_official_dashboard_labels_hvi_and_surface_temperature_dates():
     captions = [caption.value for caption in app.caption]
     assert any("Historical 2023 HVI" in caption and "2020 NTA boundaries" in caption for caption in captions)
     assert any("land surface temperature" in caption and "August 27, 2020" in caption for caption in captions)
+
+
+def test_official_navigation_keeps_community_available_after_no_heat_results():
+    app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    app.text_input[0].set_value("no matching area").run()
+    assert "No neighborhoods match" in app.info[0].value
+    app.radio(key="heatwise_view").set_value("Community resources").run()
+    assert "Community resources" in [heading.value for heading in app.header]
+    assert not app.exception

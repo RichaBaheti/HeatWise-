@@ -15,7 +15,7 @@ from data_utils import (
     demo_data, filter_neighborhoods, load_boundaries, load_nyc_data, prepare_hvi,
 )
 
-from insights import show_canopy_explorer, show_neighborhood_profile
+from insights import show_canopy_explorer, show_community_resources, show_neighborhood_profile
 
 OFFICIAL = "NYC official dataset"
 UPLOAD = "Upload CSV"
@@ -221,6 +221,39 @@ def show_methods():
     st.markdown(f"[NYC City Planning neighborhood boundary catalog]({BOUNDARY_DATASET_PAGE})")
 
 
+def show_heat_dashboard(data, mode):
+    st.header("Filter neighborhoods")
+    first, second = st.columns(2)
+    query = first.text_input("Search neighborhood or NTA code" if mode == OFFICIAL else "Search neighborhood")
+    levels = second.multiselect("HVI levels", HVI_LEVELS, default=HVI_LEVELS, key="hvi_levels")
+    boroughs = st.multiselect("Boroughs", sorted(BOROUGHS.values()), help="Leave blank to show all boroughs.") if mode == OFFICIAL else []
+    filtered = filter_neighborhoods(data, levels, query, boroughs or None)
+    if filtered.empty:
+        st.info("No neighborhoods match these filters. Change the search, boroughs, or HVI levels.")
+        return
+
+    left, middle, right = st.columns(3)
+    left.metric("Neighborhoods shown", f"{len(filtered):,}")
+    middle.metric("Highest HVI shown", f"{filtered.hvi.max()} / 5")
+    right.metric("HVI scores of 4–5", f"{filtered.hvi.ge(4).sum():,}")
+
+    overview, comparison, geographic, methods = st.tabs(
+        ["Overview", "Compare", "Map", "Methods"], key="explorer_tab", on_change="rerun",
+    )
+    if overview.open:
+        with overview:
+            show_overview(filtered, mode)
+    if comparison.open:
+        with comparison:
+            show_comparison(filtered, mode)
+    if geographic.open:
+        with geographic:
+            show_map(filtered, mode)
+    if methods.open:
+        with methods:
+            show_methods()
+
+
 def main():
     st.set_page_config(page_title="HeatWise | NYC Heat Vulnerability", page_icon="🌳", layout="wide")
     st.markdown("""
@@ -239,7 +272,7 @@ def main():
         </style>
         <div class="heatwise-intro">
           <h1>HeatWise</h1>
-          <p>Explore New York City’s neighborhood heat vulnerability.</p>
+          <p>Explore heat vulnerability and tree canopy across New York City.</p>
         </div>
         """, unsafe_allow_html=True)
     st.write("NYC’s Heat Vulnerability Index (HVI) describes **relative vulnerability to extreme heat** on a scale from 1 to 5. It does not measure temperature or forecast weather.")
@@ -281,47 +314,23 @@ def main():
         st.warning("Fictional demo with example scores. Do not use these values as research findings.")
         data = demo_data()
 
-    st.header("Filter neighborhoods")
-    first, second = st.columns(2)
-    query = first.text_input("Search neighborhood or NTA code" if mode == OFFICIAL else "Search neighborhood")
-    levels = second.multiselect("HVI levels", HVI_LEVELS, default=HVI_LEVELS, key="hvi_levels")
-    boroughs = st.multiselect("Boroughs", sorted(BOROUGHS.values()), help="Leave blank to show all boroughs.") if mode == OFFICIAL else []
-    filtered = filter_neighborhoods(data, levels, query, boroughs or None)
-    if filtered.empty:
-        st.info("No neighborhoods match these filters. Change the search, boroughs, or HVI levels.")
+    if mode != OFFICIAL:
+        show_heat_dashboard(data, mode)
         return
 
-    left, middle, right = st.columns(3)
-    left.metric("Neighborhoods shown", f"{len(filtered):,}")
-    middle.metric("Highest HVI shown", f"{filtered.hvi.max()} / 5")
-    right.metric("HVI scores of 4–5", f"{filtered.hvi.ge(4).sum():,}")
-
-    tabs = ["Overview", "Compare", "Map", "Methods"]
-    if mode == OFFICIAL:
-        tabs.extend(["Profile", "Canopy"])
-    overview, comparison, geographic, methods, *insight_tabs = st.tabs(
-        tabs, key="explorer_tab", on_change="rerun",
+    view = st.radio(
+        "Explore HeatWise",
+        ["Heat dashboard", "Neighborhood profiles", "Canopy explorer", "Community resources"],
+        horizontal=True, key="heatwise_view",
     )
-    if overview.open:
-        with overview:
-            show_overview(filtered, mode)
-    if comparison.open:
-        with comparison:
-            show_comparison(filtered, mode)
-    if geographic.open:
-        with geographic:
-            show_map(filtered, mode)
-    if methods.open:
-        with methods:
-            show_methods()
-    if insight_tabs:
-        profile, canopy = insight_tabs
-        if profile.open:
-            with profile:
-                show_neighborhood_profile(filtered, available_insights())
-        if canopy.open:
-            with canopy:
-                show_canopy_explorer(available_insights())
+    if view == "Heat dashboard":
+        show_heat_dashboard(data, mode)
+    elif view == "Neighborhood profiles":
+        show_neighborhood_profile(data, available_insights())
+    elif view == "Canopy explorer":
+        show_canopy_explorer(available_insights())
+    else:
+        show_community_resources()
 
 
 main()
