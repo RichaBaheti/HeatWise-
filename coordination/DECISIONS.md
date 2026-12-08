@@ -17,3 +17,5 @@
 
 - 2026-12-08 — Keep the NYC Council Landsat view as a linked reference. Its raster measurements, time range, and geographic units differ from HeatWise's statistical areas.
 - 2026-12-08 — Require preparation before a proposal download. The prepared PDF is held in the active session and cleared when draft fields change. Source observations are checked again before offering the prepared file. This avoids serving a previous draft after a navigation or widget rerun.
+
+- 2026-12-08 — Store completed activities in active Streamlit session memory only. A versioned JSON backup is the round-trip format. Validate all rows before replacing the current list. Keep missing counts distinct from true zeros and preserve self-reported provenance.

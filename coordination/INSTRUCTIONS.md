@@ -66,3 +66,18 @@ Deliver v0.4 locally, preserving all previous tags and workflows.
 | HW-024 | Run regression and accessibility checks and tag v0.4 only after local acceptance. |
 
 Publication, external project submissions, and redistribution of the canopy snapshot remain deferred.
+
+## HW-SPRINT-006
+
+Deliver v0.5 locally while preserving prior releases and coordination records.
+
+| Milestone | Acceptance |
+| --- | --- |
+| HW-025 | Session-only activity CRUD, strict schema validation, explicit JSON backup and restore. |
+| HW-026 | Filtered self-reported aggregates, coverage counts, charts and a summary export. |
+| HW-027 | Let a project start an activity form without creating a completed record. |
+| HW-028 | Extend the volunteer pilot and verify keyboard and small-screen workflows. |
+| HW-029 | Audit publication risks, data rights, privacy, and deployment prerequisites. |
+| HW-030 | Verify all paths and locally tag v0.5. |
+
+Prior publication and canopy data restrictions remain.
