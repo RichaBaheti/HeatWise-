@@ -8,6 +8,7 @@ import streamlit as st
 from requests import RequestException
 
 from actions import show_community_action
+from analysis_utils import comparison_notes
 from canopy import CANOPY_LAYER, CANOPY_YEAR, join_canopy, load_canopy
 
 from data_utils import (
@@ -167,10 +168,20 @@ def show_comparison(data, mode):
     st.plotly_chart(chart, alt=f"Heat vulnerability scores. {scores}.")
     if mode == OFFICIAL:
         insights = available_insights()
+        median, count = None, 0
         if insights is not None:
             selected = selected.merge(insights[["nta_code", "canopy_pct"]], on="nta_code", validate="one_to_one")
-            st.caption(f"Tree canopy is the share of land covered by tree crowns in {CANOPY_YEAR}. Blank canopy values are unavailable for that area.")
+            median, count = canopy_benchmark(insights)
             st.markdown(f"[NYC Parks tree canopy source]({CANOPY_LAYER})")
+        else:
+            selected = selected.assign(canopy_pct=float("nan"))
+        st.subheader("What the selected values show")
+        if median is not None:
+            st.caption(f"NYC reference: {median:.2f}% median canopy across {count} scored areas with canopy data.")
+        ordered = selected.set_index(key).loc[selection]
+        for note in comparison_notes(ordered, median):
+            st.write(note)
+        st.caption("HVI categories are ordered groups. A difference in categories does not give a fixed change in risk or temperature.")
     show_table(selected, official=mode == OFFICIAL)
 
     if "vegetation_pct" in selected and selected.vegetation_pct.notna().any():

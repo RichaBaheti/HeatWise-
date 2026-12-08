@@ -1,8 +1,10 @@
 """Neighborhood environmental views for the official NYC snapshots."""
 import pandas as pd
+import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
+from analysis_utils import canopy_by_borough_and_hvi
 from canopy import CANOPY_LAYER, CANOPY_YEAR
 from data_utils import BOROUGHS, DATASET_PAGE, HVI_LEVELS, HVI_YEAR, filter_neighborhoods
 
@@ -162,3 +164,37 @@ def show_canopy_explorer(matched: pd.DataFrame | None):
         "Canopy and HVI use different observation periods, and the HVI already includes a separate vegetation measure."
     )
     show_insight_sources()
+    if st.toggle("Show borough summaries", key="borough_summary"):
+        show_borough_summary(filtered)
+
+
+def show_borough_summary(filtered: pd.DataFrame):
+    summary = canopy_by_borough_and_hvi(filtered)
+    st.subheader("Median tree canopy by borough and HVI category")
+    st.write(
+        "Each marker is the middle canopy percentage for one borough and score group, using one value per area. "
+        "The table counts areas with and without canopy under your filters. Areas without HVI are outside this view. "
+        "Small groups can change substantially when an area is added or removed."
+    )
+    plotted = summary.dropna(subset=["median_canopy"])
+    if not plotted.empty:
+        chart = px.scatter(
+            plotted, x="hvi", y="median_canopy", color="borough", symbol="borough", size="with_canopy",
+            hover_data={"with_canopy": True, "without_canopy": True, "median_canopy": ":.2f"},
+            labels={
+                "hvi": "HVI category", "median_canopy": "Median canopy (%)", "borough": "Borough",
+                "with_canopy": "Areas with canopy", "without_canopy": "Areas without canopy",
+            },
+            color_discrete_sequence=["#17654e", "#854a32", "#534f90", "#13688b", "#77365f"],
+        )
+        chart.update_layout(height=360, margin=dict(l=12, r=12, t=14, b=22),
+                            legend=dict(orientation="h", y=1.14, x=0))
+        chart.update_xaxes(tickvals=list(HVI_LEVELS), range=[0.6, 5.4])
+        chart.update_yaxes(range=[0, 100])
+        st.plotly_chart(chart, alt="Median canopy by borough and HVI. Larger markers represent more measured areas. Values and counts are in the table.")
+    st.dataframe(summary, hide_index=True, column_config={
+        "borough": "Borough", "hvi": "HVI category", "areas": "Areas",
+        "with_canopy": "With canopy", "without_canopy": "Without canopy",
+        "median_canopy": st.column_config.NumberColumn("Median canopy (%)", format="%.2f"),
+    })
+    st.caption("These summaries describe historical observations and do not estimate causal effects.")
