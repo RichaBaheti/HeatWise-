@@ -15,4 +15,6 @@
 - HW-009 complete: Official tree canopy joined by exact 2020 NTA code and displayed in Compare (`6e0458aba249cb206abab295f69778f2d63cac24`). 37 pytest tests passed. Public download returned 262 unique canopy records matching all 262 official boundaries. All 197 scored NTAs have canopy and 65 additional areas have canopy only. City terms are documented and the local snapshot is ignored.
 
 - HW-010 complete: Neighborhood profile with HVI, verified canopy, benchmark chart and dated HVI inputs (`3e84be8748ebc8e15c1eefea25f0faa40cb248a4`). 39 pytest tests passed. The locally downloaded paired sample has a 19.67% unweighted canopy median across 197 scored NTAs. Benchmark tests cover missing data and genuine zeros.
-- Next: HW-011 canopy and HVI scatterplot.
+
+- HW-011 complete: Filtered scatterplot with an optional high-HVI/low-canopy rule, tooltips and score table (`ffcba665618b59be6340c56c2e37637f8915e33d`). 40 pytest tests passed. The highlight regression checks HVI 4–5, strict below-median canopy, and missing values. Live interface and export regressions are scheduled for HW-013.
+- Next: HW-012 navigation and community resources.
