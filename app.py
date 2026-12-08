@@ -15,7 +15,9 @@ from data_utils import (
     demo_data, filter_neighborhoods, load_boundaries, load_nyc_data, prepare_hvi,
 )
 
-from insights import show_canopy_explorer, show_community_resources, show_neighborhood_profile
+from insights import canopy_benchmark, show_canopy_explorer, show_community_resources, show_neighborhood_profile
+
+from reports import make_report, report_date, research_areas
 
 OFFICIAL = "NYC official dataset"
 UPLOAD = "Upload CSV"
@@ -43,8 +45,47 @@ def official_boundaries():
 
 
 @st.cache_data(ttl=3600, show_spinner="Loading NYC Parks canopy data…")
+def official_canopy():
+    return load_canopy()
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
 def official_insights():
-    return join_canopy(official_data(), load_canopy(), official_boundaries())
+    return join_canopy(official_data(), official_canopy(), official_boundaries())
+
+
+def available_research_areas(hvi):
+    try:
+        canopy = official_canopy()
+    except (OSError, ValueError, RequestException):
+        canopy = None
+        st.info("NYC Parks canopy data is unavailable. Published HVI values remain available.")
+    try:
+        return research_areas(hvi, canopy, official_boundaries())
+    except (OSError, ValueError, KeyError):
+        st.error("The official neighborhood directory could not be read.")
+        return None
+
+
+def show_reports(hvi):
+    st.header("Neighborhood research reports")
+    st.write("Download a letter-size PDF with historical measurements, a comparison and NYC source links.")
+    areas = available_research_areas(hvi)
+    if areas is None:
+        return
+    labels = {area.nta_code: f"{area.neighborhood} ({area.nta_code})" for area in areas.itertuples()}
+    code = st.selectbox("Report neighborhood", sorted(labels, key=labels.get), format_func=labels.__getitem__,
+                        index=None, placeholder="Search by neighborhood or NTA code")
+    if code is None:
+        return
+    area = areas.set_index("nta_code", drop=False).loc[code]
+    median, count = canopy_benchmark(areas.dropna(subset=["hvi"]))
+    st.subheader(f"Report for {area.nta_code}")
+    if pd.isna(area.hvi) or pd.isna(area.canopy_pct):
+        st.caption("The report identifies unavailable measurements for this area.")
+    digest = make_report(area, median, count, report_date())
+    st.download_button("Download research report (PDF)", digest, f"heatwise-{code.lower()}-report.pdf",
+                       mime="application/pdf", on_click="ignore")
 
 
 def available_insights():
@@ -320,7 +361,7 @@ def main():
 
     view = st.radio(
         "Explore HeatWise",
-        ["Heat dashboard", "Neighborhood profiles", "Canopy explorer", "Community resources"],
+        ["Heat dashboard", "Neighborhood profiles", "Canopy explorer", "Community resources", "Reports"],
         horizontal=True, key="heatwise_view",
     )
     if view == "Heat dashboard":
@@ -329,6 +370,8 @@ def main():
         show_neighborhood_profile(data, available_insights())
     elif view == "Canopy explorer":
         show_canopy_explorer(available_insights())
+    elif view == "Reports":
+        show_reports(data)
     else:
         show_community_resources()
 

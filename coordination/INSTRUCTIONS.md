@@ -37,3 +37,17 @@ Deliver local HeatWise v0.2. Preserve the v0.1 tag and the existing feature path
 | HW-013 | Verify data failures and existing and added flows in tests and a browser, update research docs, and tag v0.2 after local acceptance. |
 
 GitHub and hosted deployment are still deferred.
+
+## HW-SPRINT-004
+
+Deliver HeatWise v0.3 locally. Preserve earlier releases, coordination history and existing features.
+
+| Milestone | Acceptance |
+| --- | --- |
+| HW-014 | Generate a legible letter-size neighborhood research report with sourced metrics, a reference comparison, and missing-data states. Verify the browser download and printed layout. |
+| HW-015 | Add plain-language, sourced community actions, prerequisites and optional neighborhood context. |
+| HW-016 | Add deterministic comparison narratives and borough-level canopy summaries with transparent counts. |
+| HW-017 | Clarify navigation, coverage, dates, statistical terms and methods. Check desktop and mobile. |
+| HW-018 | Run full verification and tag v0.3 locally only after acceptance. |
+
+Publication, hosted deployment and distribution of the canopy snapshot remain deferred.

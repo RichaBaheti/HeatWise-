@@ -10,3 +10,5 @@
 - 2026-12-08 — Distinguish the 2023 HVI indicator year, 2020 boundary geography, underlying observation dates and snapshot download date in the app and exports. Use a text map legend and retain a table with the same values. Treat the volunteer pilot as usability feedback on the app.
 
 - 2026-12-08 — Use NYC Parks' published 2021 canopy percentage, joined by exact 2020 NTA code. Keep the downloaded snapshot local and provide a documented public-service fetch. Attribute the three publishers and keep source data terms separate from the app license.
+
+- 2026-12-08 — Generate letter-size research PDFs in memory with ReportLab and vector bars. The Streamlit download requires no browser printing or external renderer. Reports use the complete City Planning NTA directory, so a report can include canopy without an HVI score. The benchmark still uses the scored areas with both measures.

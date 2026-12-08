@@ -37,3 +37,7 @@ tzdata==2026.6
 urllib3==2.8.0
 uvicorn==0.56.0
 websockets==17.4
+
+# Letter-size reports and PDF regression checks
+reportlab==5.1.3
+pypdf==7.3.1
