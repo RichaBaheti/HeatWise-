@@ -52,3 +52,5 @@
 - HW-022 — `985aae9f51f5fdd6606e9953e07cc2b26a475d37`. 67 tests passed, including long content spanning pages, unconfirmed partners, missing values and size limits. Chrome downloaded a two-page edited draft. Both pages were rendered and visually inspected.
 
 - HW-023 — `5407ceafd6164ac2bc114536a33a5ea1b7405579`. 68 tests passed. Chrome at 390 px verified keyboard activation, preselected context, no horizontal overflow, and confirmed reset. Desktop verified edits surviving navigation and the proposal HTTP response, filename and contents. Stable PDF bytes prevent stale media links across reruns.
+
+- HW-024 — `c78d078059912b48b9c883a05e3c083b22bb68ce`. 68 pytest tests passed. Startup and dependency checks passed. The three existing Chrome suites passed, and the final planner browser flow passed twice after adding an explicit prepare step. Reviewed the two-page proposal and desktop/mobile screenshots. Four axe scans reported no automated violations, with manual map checks pending.

@@ -1,7 +1,7 @@
 # Engineering status
 
-- Last completed sprint: HW-SPRINT-004. HW-007 and HW-008 were accepted as locally engineering-complete.
-- Local release: v0.3. v0.2 remains tagged at `e8aa2064e2139d726ac53ccb933933958d803913`.
+- Last completed sprint: HW-SPRINT-005. HW-007 and HW-008 were accepted as locally engineering-complete.
+- Local release: v0.4. v0.3 remains tagged at `deec206e822cda452926906cfb98cdbc155e52c5`. v0.2 remains tagged at `e8aa2064e2139d726ac53ccb933933958d803913`.
 - Earlier release: v0.1 preserved at `dbe4f19e45b5af54ed31fd1eca66ea883b984d3a`
 - HW-005: Local preflight complete. GitHub access and publication deferred.
 - HW-006: Hosted deployment and acceptance checks deferred.
@@ -46,4 +46,6 @@
 - HW-022 complete: In-memory letter-size proposal with observations, proposed work and official sources (`985aae9f51f5fdd6606e9953e07cc2b26a475d37`). 67 tests passed, including long content spanning pages, unconfirmed partners, missing values and size limits. Chrome downloaded a two-page edited draft. Both pages were rendered and visually inspected.
 
 - HW-023 complete: Profile-to-plan and community-to-plan transitions, mobile form improvements, and pilot extension (`5407ceafd6164ac2bc114536a33a5ea1b7405579`). 68 tests passed. Chrome at 390 px verified keyboard activation, preselected context, no horizontal overflow, and confirmed reset. Desktop verified edits surviving navigation and the proposal HTTP response, filename and contents. Stable PDF bytes prevent stale media links across reruns.
-- Next: HW-024 final regression, documentation and local tag.
+
+- HW-024 complete: Local v0.4 verification and release documentation (`c78d078059912b48b9c883a05e3c083b22bb68ce`). 68 pytest tests passed. Startup and dependency checks passed. The three existing Chrome suites passed, and the final planner browser flow passed twice after adding an explicit prepare step. Reviewed the two-page proposal and desktop/mobile screenshots. Four axe scans reported no automated violations, with manual map checks pending.
+- Next: Run the prepared volunteer pilot with 3–5 people and prioritize observed usability issues. Resolve commit-email and canopy reuse matters before any separately authorized publication.
