@@ -2,6 +2,10 @@
 
 HeatWise explores the NYC Health Department’s Heat Vulnerability Index (HVI) by neighborhood. Search and filter 197 scored neighborhoods, compare scores and environmental characteristics, explore official boundaries on an interactive map, and download filtered rows as CSV.
 
+## Project verification and pilot
+
+HeatWise verified every displayed score against NYC Health’s published indicator and every scored area against City Planning’s boundaries. A volunteer pilot is prepared to test whether people can find and compare neighborhoods, understand what HVI measures, and interpret the map. The [pilot protocol and optional questionnaire](coordination/PILOT.md) include the tasks, data collection plan, and a short research summary. Volunteer feedback is pending.
+
 ## Run locally
 
 Use Python 3.11. From the repository root:
