@@ -18,6 +18,7 @@ HVI_YEAR = 2023
 SURFACE_TEMP_DATE = "2020-08-27"
 BOUNDARY_DATASET_PAGE = "https://data.cityofnewyork.us/d/9nt8-h7nd"
 HVI_LEVELS = (1, 2, 3, 4, 5)
+NTA_CODE_PATTERN = r"(BX|BK|MN|QN|SI)\d{4}"
 BOROUGHS = {
     "BX": "Bronx", "BK": "Brooklyn", "MN": "Manhattan",
     "QN": "Queens", "SI": "Staten Island",
@@ -92,7 +93,7 @@ def load_nyc_data(path: Path = DATA_DIR / "nyc-hvi.csv") -> pd.DataFrame:
     source["borough"] = source.nta_code.str[:2].map(BOROUGHS)
     source["hvi"] = pd.to_numeric(source.hvi, errors="coerce")
     valid = (
-        source.nta_code.str.fullmatch(r"(BX|BK|MN|QN|SI)\d{4}", na=False)
+        source.nta_code.str.fullmatch(NTA_CODE_PATTERN, na=False)
         & source.neighborhood.fillna("").ne("")
         & source.hvi.isin(HVI_LEVELS)
     )
@@ -125,7 +126,7 @@ def load_boundaries(path: Path = DATA_DIR / "nyc-nta.geojson") -> dict:
             code = feature["properties"]["NTA2020"]
             geometry = feature["geometry"]
             valid = (
-                re.fullmatch(r"(BX|BK|MN|QN|SI)\d{4}", code)
+                re.fullmatch(NTA_CODE_PATTERN, code)
                 and geometry["type"] in {"Polygon", "MultiPolygon"}
                 and geometry["coordinates"]
             )

@@ -5,6 +5,9 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from requests import RequestException
+
+from canopy import CANOPY_LAYER, CANOPY_YEAR, join_canopy, load_canopy
 
 from data_utils import (
     BOROUGHS, BOUNDARY_DATASET_PAGE, DATASET_PAGE, HVI_LEVELS, HVI_YEAR,
@@ -21,6 +24,7 @@ COLUMNS = {
     "nta_code": "NTA code",
     "borough": "Borough",
     "hvi": st.column_config.NumberColumn("HVI (1–5)", format="%d"),
+    "canopy_pct": st.column_config.NumberColumn("Tree canopy, 2021 (%)", format="%.2f"),
     "vegetation_pct": st.column_config.NumberColumn("Vegetation (%)", format="%.1f"),
     "surface_temp_f": st.column_config.NumberColumn("Surface temperature (°F)", format="%.1f"),
 }
@@ -34,6 +38,11 @@ def official_data():
 @st.cache_data
 def official_boundaries():
     return load_boundaries()
+
+
+@st.cache_data(ttl=3600, show_spinner="Loading NYC Parks canopy data…")
+def official_insights():
+    return join_canopy(official_data(), load_canopy(), official_boundaries())
 
 
 def show_table(data, official=False):
@@ -104,6 +113,15 @@ def show_comparison(data, mode):
     chart.update_yaxes(autorange="reversed", automargin=True)
     scores = ", ".join(f"{name}: {score}" for name, score in zip(names, selected.hvi))
     st.plotly_chart(chart, alt=f"Heat vulnerability scores. {scores}.")
+    if mode == OFFICIAL:
+        try:
+            insights = official_insights()
+        except (OSError, ValueError, RequestException):
+            st.info("NYC Parks canopy data is unavailable. Heat vulnerability scores are still available.")
+        else:
+            selected = selected.merge(insights[["nta_code", "canopy_pct"]], on="nta_code", validate="one_to_one")
+            st.caption(f"Tree canopy is the share of land covered by tree crowns in {CANOPY_YEAR}. Blank canopy values are unavailable for that area.")
+            st.markdown(f"[NYC Parks tree canopy source]({CANOPY_LAYER})")
     show_table(selected, official=mode == OFFICIAL)
 
     if "vegetation_pct" in selected and selected.vegetation_pct.notna().any():

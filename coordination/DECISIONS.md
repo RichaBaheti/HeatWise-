@@ -8,3 +8,5 @@
 
 - 2026-12-08 — Preserve the v0.1 release tag and existing history. Continue local sprint work while repository publication and hosted deployment are deferred.
 - 2026-12-08 — Distinguish the 2023 HVI indicator year, 2020 boundary geography, underlying observation dates and snapshot download date in the app and exports. Use a text map legend and retain a table with the same values. Treat the volunteer pilot as usability feedback on the app.
+
+- 2026-12-08 — Use NYC Parks' published 2021 canopy percentage, joined by exact 2020 NTA code. Keep the downloaded snapshot local and provide a documented public-service fetch. Attribute the three publishers and keep source data terms separate from the app license.

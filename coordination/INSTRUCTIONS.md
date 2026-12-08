@@ -23,3 +23,17 @@ Preserve v0.1 and the existing Git history. Record milestone results and pending
 | HW-008 | Prepare an optional questionnaire, facilitator protocol for 3–5 volunteers, a data-minimizing recording plan, and a factual research summary. |
 
 The user deferred GitHub and hosted deployment. Proceed locally with HW-007 and HW-008.
+
+## HW-SPRINT-003
+
+Deliver local HeatWise v0.2. Preserve the v0.1 tag and the existing feature paths. Record each completed milestone and its verification in STATUS.md and QA-SUMMARY.md.
+
+| Milestone | Acceptance |
+| --- | --- |
+| HW-009 | Verify NYC Parks canopy source, terms, dates and field definitions. Validate exact NTA joins and missing values. Display canopy in comparisons and test the integration. |
+| HW-010 | Add an interactive official neighborhood profile, a defined canopy benchmark, attributed measurements and source dates. |
+| HW-011 | Add a borough/HVI-filtered canopy scatterplot, accessible data and an optional documented heuristic. |
+| HW-012 | Integrate navigation and concise community guidance, and review readability and mobile use. |
+| HW-013 | Verify data failures and existing and added flows in tests and a browser, update research docs, and tag v0.2 after local acceptance. |
+
+GitHub and hosted deployment are still deferred.
