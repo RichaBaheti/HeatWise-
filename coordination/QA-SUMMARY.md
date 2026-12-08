@@ -40,3 +40,7 @@
 - HW-017 — `c5bd93de8670421a63def4681672abd9fa5da546`. 58 tests passed in a clean environment. Chrome verified research methods and accessible navigation within a 390 px viewport. Existing dashboard and canopy browser suites passed with the updated navigation.
 
 - HW-018 — `fe7aa11859a315fc52d83af556480ed759756a04`. 59 tests passed in a clean Python 3.11 environment. Startup and dependency checks passed. Three Chrome suites passed. All 262 report cases parsed as valid one-page letter PDFs; two were downloaded in Chrome and one inspected visually. Eight axe scans found no automated violations, with some manual checks remaining.
+
+## HW-SPRINT-005
+
+- HW-019 — `e1f02d8002ddfa4840e7bf959c5e42f5a9b19b97`. 59 baseline tests passed and 62 passed with the planner. AppTest verified category changes, edit retention across navigation, unavailable HVI, and explicit reset.
