@@ -2,8 +2,8 @@
 
 - Version: v0.1 in development
 - Sprint: HW-SPRINT-001
-- Completed: HW-001 and HW-002
-- Latest verified implementation commit: `1f0b59780fa3cfa22c9937d0dea4f14f4ab4c9d1` (`HW-002` tag)
-- Verification: python -m pytest -q: 14 passed. Direct city downloads and snapshot-to-boundary join verified.
-- Known limitations: Historical data has a fixed snapshot date. The official map still needs implementation.
-- Next: HW-003 dashboard, comparison and official boundary map.
+- Completed: HW-001, HW-002 and HW-003
+- Latest verified implementation commit: `56524970ad2a47ef93c0cce0e261819d612e7e24` (`HW-003` tag)
+- Verification: python -m pytest -q: 14 passed. Local Chrome desktop and 390 px mobile checks passed.
+- Known limitations: Upload edge cases, deployment documentation and the reproducible QA pass remain.
+- Next: HW-004 final verification and deployment readiness.
