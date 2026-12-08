@@ -2,6 +2,10 @@
 import pandas as pd
 import streamlit as st
 
+from canopy import CANOPY_YEAR
+from data_utils import HVI_YEAR
+from planning_guidance import GUIDANCE
+
 TEMPLATES = {
     "Shade assessment": (
         "Neighborhood shade assessment", "Identify places where people wait or walk in direct sun.",
@@ -86,6 +90,7 @@ def apply_selected_template():
 def reset_draft():
     draft = new_draft()
     update_fields(draft, draft)
+    st.session_state["_planner_confirm_reset"] = False
 
 
 def show_planner(areas: pd.DataFrame | None):
@@ -115,9 +120,22 @@ def show_planner(areas: pd.DataFrame | None):
         hvi = "Unavailable" if pd.isna(area.hvi) else f"{int(area.hvi)} of 5"
         cover = "Unavailable" if pd.isna(area.canopy_pct) else f"{area.canopy_pct:.2f}%"
         st.subheader("Historical neighborhood observations")
-        st.write(f"{area.borough} · 2020 NTA {code} · 2023 HVI: {hvi} · 2021 tree canopy: {cover}")
+        st.write(f"{area.borough} · 2020 NTA {code} · {HVI_YEAR} HVI: {hvi} · {CANOPY_YEAR} tree canopy: {cover}")
 
+    guidance = GUIDANCE[draft["category"]]
+    with st.expander("Planning guidance and official resources", expanded=True):
+        st.write(guidance.purpose)
+        st.write(guidance.context)
+        st.markdown(f"**Check before starting**  \n{guidance.prerequisites}")
+        st.markdown(f"**Possible challenge**  \n{guidance.challenge}")
+        st.markdown("**Suggested starting points**")
+        st.write(TEMPLATES[draft["category"]][3])
+        st.write(f"Potential partners: {TEMPLATES[draft['category']][4]}")
+        st.write(f"Proposed activity measures: {TEMPLATES[draft['category']][6]}")
+        for label, url in guidance.resources:
+            st.markdown(f"[{label}]({url})")
     st.subheader("Draft project details")
+    st.caption("Success measures record proposed counts or activities. Enter plans here before any work takes place.")
     for field, (label, limit) in FIELDS.items():
         draw = st.text_input if field == "title" else st.text_area
         draw(label, key=WIDGET_PREFIX + field, max_chars=limit, on_change=save_field, args=(field,))
