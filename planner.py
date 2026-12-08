@@ -2,6 +2,7 @@
 import pandas as pd
 import streamlit as st
 
+from activity_views import start_project_activity
 from canopy import CANOPY_YEAR
 from data_utils import HVI_YEAR
 from planning_guidance import GUIDANCE
@@ -172,6 +173,10 @@ def show_planner(areas: pd.DataFrame | None):
     draft_input(timeline, "timeline")
     draft_input(metrics, "metrics")
 
+    st.subheader("Document an activity")
+    st.caption("Send the neighborhood and title to a blank activity form when you have something to record. Planned activities and targets stay here.")
+    st.button("Start activity from this draft", on_click=start_project_activity,
+              args=(code, draft["title"].strip()), disabled=code is None or not draft["title"].strip())
     st.subheader("Download your draft")
     errors = draft_errors(draft, by_code.index)
     if errors:

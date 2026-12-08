@@ -14,22 +14,37 @@ from reports import report_date
 RECORDS_KEY = "heatwise_activity_records"
 REVISION_KEY = "heatwise_activity_revision"
 NOTICE_KEY = "heatwise_activity_notice"
+PREFILL_KEY = "heatwise_activity_prefill"
 
 
 def session_records():
     return st.session_state.setdefault(RECORDS_KEY, [])
 
 
+def start_project_activity(area, project):
+    st.session_state[PREFILL_KEY] = {"area": area, "project": project}
+    st.session_state[REVISION_KEY] = st.session_state.get(REVISION_KEY, 0) + 1
+    st.session_state["heatwise_view"] = "Activity Tracker"
+
+
+def discard_project_prefill():
+    st.session_state.pop(PREFILL_KEY, None)
+    st.session_state[REVISION_KEY] = st.session_state.get(REVISION_KEY, 0) + 1
+
+
 def update_records(records, notice):
     st.session_state[RECORDS_KEY] = records
+    st.session_state.pop(PREFILL_KEY, None)
     st.session_state[REVISION_KEY] = st.session_state.get(REVISION_KEY, 0) + 1
     st.session_state[NOTICE_KEY] = notice
     st.rerun()
 
 
 def editor(entry, labels, revision):
+    prefill = st.session_state.get(PREFILL_KEY, {})
+
     def value(field, default=""):
-        return getattr(entry, field) if entry else default
+        return getattr(entry, field) if entry else prefill.get(field, default)
 
     today = report_date()
     areas = sorted(labels, key=labels.get)
@@ -96,6 +111,9 @@ def show_tracker(areas: pd.DataFrame | None):
 
     entry = by_id.get(selected)
     st.subheader("Edit activity" if entry else "Record a completed activity")
+    if entry is None and PREFILL_KEY in st.session_state:
+        st.info("The draft supplied a neighborhood and project title. Enter what actually happened. Nothing has been recorded yet.")
+        st.button("Clear project prefill", on_click=discard_project_prefill)
     editor(entry, labels, revision)
     if entry:
         with st.expander("Delete selected activity"):
@@ -137,7 +155,9 @@ def show_impact(areas: pd.DataFrame | None):
     kinds = left.multiselect("Filter by activity type", ACTIVITY_TYPES, placeholder="All activity types")
     codes = right.multiselect("Filter by neighborhood", available, format_func=labels.__getitem__, placeholder="All neighborhoods")
     month = st.selectbox("Filter by month", months, index=None, placeholder="All recorded months")
-    filtered = filter_records(records, kinds, codes, month)
+    projects = sorted({row.project for row in records if row.project})
+    project = st.selectbox("Filter by related project", projects, index=None, placeholder="All projects") if projects else None
+    filtered = filter_records(records, kinds, codes, month, project)
     if not filtered:
         st.info("No activities match these filters. Clear a filter to see more records.")
         return
