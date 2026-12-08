@@ -48,3 +48,5 @@
 - HW-020 — `503515bee264830b835be8e5b4227717f2543a69`. 63 tests passed. Tests cover category completeness and missing HVI. NYC311 tree and permit guidance, NYC Parks urban forest resources, NYC Health guidance, and the external Cool Options finder were checked.
 
 - HW-021 — `271e5058d0f1e1fcef0dcb4810411ee7d5efb7fe`. 64 tests passed. Chrome at 390 px verified 197 scored map polygons, selected outline, dated canopy and HVI, and direct profile navigation. Council Landsat data remains a separate linked reference because its raster and period differ.
+
+- HW-022 — `985aae9f51f5fdd6606e9953e07cc2b26a475d37`. 67 tests passed, including long content spanning pages, unconfirmed partners, missing values and size limits. Chrome downloaded a two-page edited draft. Both pages were rendered and visually inspected.
