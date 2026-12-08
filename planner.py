@@ -5,6 +5,8 @@ import streamlit as st
 from canopy import CANOPY_YEAR
 from data_utils import HVI_YEAR
 from planning_guidance import GUIDANCE
+from proposal import make_proposal
+from reports import report_date
 
 TEMPLATES = {
     "Shade assessment": (
@@ -69,6 +71,9 @@ def draft_errors(draft: dict, valid_codes) -> list[str]:
     for field in ("title", "objective"):
         if not draft[field].strip():
             errors.append(f"Enter a {FIELDS[field][0].lower()}.")
+    for field, (label, limit) in FIELDS.items():
+        if len(draft[field]) > limit:
+            errors.append(f"{label} must be {limit} characters or fewer.")
     return errors
 
 
@@ -139,6 +144,17 @@ def show_planner(areas: pd.DataFrame | None):
     for field, (label, limit) in FIELDS.items():
         draw = st.text_input if field == "title" else st.text_area
         draw(label, key=WIDGET_PREFIX + field, max_chars=limit, on_change=save_field, args=(field,))
+
+    st.subheader("Download your draft")
+    errors = draft_errors(draft, by_code.index)
+    if errors:
+        for error in errors:
+            st.info(error)
+    else:
+        proposal = make_proposal(draft, by_code.loc[code], guidance, report_date())
+        st.download_button("Download draft proposal (PDF)", proposal, f"heatwise-{code.lower()}-draft-proposal.pdf",
+                           mime="application/pdf", on_click="ignore")
+    st.caption("Review the file before sharing. The PDF labels the project as a draft and keeps potential partners and proposed measures separate from observations.")
 
     with st.expander("Reset options"):
         st.write("Reset clears the selected area and replaces all edits with the first template.")
