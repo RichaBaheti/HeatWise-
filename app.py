@@ -4,7 +4,7 @@ import io
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from data_utils import DATASET_PAGE, demo_data, fetch_nyc_data, prepare_hvi
+from data_utils import DATASET_PAGE, HVI_LEVELS, SNAPSHOT_DATE, demo_data, filter_neighborhoods, load_nyc_data, prepare_hvi
 
 st.set_page_config(page_title="HeatWise | Neighborhood Heat Explorer", page_icon="🌳", layout="wide")
 st.markdown("""<style>
@@ -16,8 +16,8 @@ st.markdown("""<style>
 st.markdown('<div class="hero"><h1>🌳 HeatWise</h1><p>Explore neighborhood heat vulnerability. Find patterns. Inform local action.</p></div>', unsafe_allow_html=True)
 
 @st.cache_data(ttl=3600, show_spinner=False)
-def load_live():
-    return fetch_nyc_data()
+def load_official():
+    return load_nyc_data()
 
 with st.sidebar:
     st.header("Explore data")
@@ -32,10 +32,10 @@ with st.sidebar:
 status = ""
 if mode == "NYC official dataset":
     try:
-        df = load_live()
-        status = "OFFICIAL NYC OPEN DATA · HISTORICAL"
-    except Exception as exc:
-        st.error(f"Could not load NYC's dataset: {exc}")
+        df = load_official()
+        status = f"NYC HEALTH DEPARTMENT · HISTORICAL SNAPSHOT · DOWNLOADED {SNAPSHOT_DATE}"
+    except (OSError, ValueError):
+        st.error("The official NYC snapshot could not be read.")
         st.info("Use **Fictional demo** to explore the app offline, or upload a CSV. No fallback is silently presented as real data.")
         st.stop()
 elif mode == "Upload CSV":
@@ -46,7 +46,7 @@ elif mode == "Upload CSV":
     try:
         df = prepare_hvi(pd.read_csv(uploaded))
         status = "USER-UPLOADED DATA · VERIFY SOURCE"
-    except Exception as exc:
+    except (OSError, ValueError) as exc:
         st.error(f"Invalid CSV: {exc}")
         st.stop()
 else:
@@ -57,7 +57,7 @@ st.warning(f"**Data status:** {status}") if mode != "NYC official dataset" else 
 
 hvi_choices = st.multiselect("Filter vulnerability levels", [1, 2, 3, 4, 5], default=[1, 2, 3, 4, 5], format_func=lambda v: f"{v} — {'lowest' if v == 1 else 'highest' if v == 5 else 'intermediate'}")
 search = st.text_input("Find a neighborhood", placeholder="Search by neighborhood name")
-filtered = df[df.hvi.isin(hvi_choices) & df.neighborhood.str.contains(search, case=False, regex=False, na=False)]
+filtered = filter_neighborhoods(df, hvi_choices, search)
 if filtered.empty:
     st.info("No neighborhoods match these filters. Adjust your selections.")
     st.stop()

@@ -20,3 +20,57 @@ def test_demo_data_is_valid():
     data = prepare_hvi(demo_data())
     assert len(data) == 6
     assert data.hvi.between(1,5).all()
+
+
+def test_upload_rejects_fractional_scores_and_missing_names():
+    data = pd.DataFrame({"neighborhood": ["Valid", "Fraction", None, "  "], "hvi": [2, 4.5, 4, 5]})
+    assert prepare_hvi(data).neighborhood.tolist() == ["Valid"]
+
+
+def test_official_snapshot_and_boundary_join():
+    from data_utils import load_boundaries, load_nyc_data
+
+    nyc = load_nyc_data()
+    ids = {feature["properties"]["NTA2020"] for feature in load_boundaries()["features"]}
+    assert len(nyc) == nyc.nta_code.nunique() == 197
+    assert nyc.nta_code.eq("BX0802").sum() == 1
+    assert len(ids) == 262
+    assert set(nyc.nta_code) <= ids
+    assert nyc.hvi.value_counts().sort_index().tolist() == [37, 40, 40, 40, 40]
+    assert nyc.set_index("nta_code").loc["BX0101", "neighborhood"] == "Mott Haven-Port Morris"
+
+
+@pytest.mark.parametrize("rows", [
+    "XX0101,Example,4,20,91\n",
+    "BX0101,Example,4.5,20,91\n",
+    "BX0101,,4,20,91\n",
+    "BX0101,Example,4,20,91\nBX0101,Other,5,20,91\n",
+])
+def test_invalid_official_records(tmp_path, rows):
+    from data_utils import load_nyc_data
+
+    path = tmp_path / "invalid.csv"
+    path.write_text("NTACode,GEONAME,HVI_RANK,GREENSPACE,SURFACE_TEMP\n" + rows)
+    with pytest.raises(ValueError, match="invalid or duplicate"):
+        load_nyc_data(path)
+
+
+def test_unavailable_or_malformed_data(tmp_path):
+    from data_utils import load_boundaries, load_nyc_data
+
+    with pytest.raises(FileNotFoundError):
+        load_nyc_data(tmp_path / "absent.csv")
+    path = tmp_path / "invalid.geojson"
+    path.write_text('{"type": "FeatureCollection", "features": []}')
+    with pytest.raises(ValueError, match="no features"):
+        load_boundaries(path)
+
+
+def test_filter_and_compare_use_stable_nta_codes():
+    from data_utils import compare_neighborhoods, filter_neighborhoods, load_nyc_data
+
+    data = load_nyc_data()
+    assert filter_neighborhoods(data, [5], " bx0101 ", ["Bronx"]).nta_code.tolist() == ["BX0101"]
+    assert filter_neighborhoods(data, [5], "BX0101", ["Queens"]).empty
+    assert filter_neighborhoods(data, [1, 2, 3, 4, 5], "[").empty
+    assert compare_neighborhoods(data, ["BX0101"]).hvi.tolist() == [5]

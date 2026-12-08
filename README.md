@@ -2,7 +2,7 @@
 
 An interactive, open-source environmental data app for exploring **neighborhood heat vulnerability** and informing community discussions about shade, greenery, and heat resilience.
 
-**Status:** Functional MVP. The official NYC data source loads at runtime; a clearly labeled fictional demo is available offline. This is a research/education tool, not a heat forecast.
+**Status:** Functional MVP. A dated NYC Health Department snapshot is bundled; a clearly labeled fictional demo is available offline. This is a research/education tool, not a heat forecast.
 
 ## Run locally
 
@@ -27,7 +27,7 @@ A browser window will open at `http://localhost:8501`.
 
 ## What it does
 
-- Loads public **NYC Heat Vulnerability Index Rankings** using NYC Open Data's Socrata endpoint.
+- Loads a historical snapshot of the **NYC Heat Vulnerability Index** from the NYC Health Department.
 - Filters and searches neighborhood scores (1–5).
 - Compares neighborhoods in interactive charts.
 - Downloads filtered results as CSV.
@@ -37,7 +37,7 @@ A browser window will open at `http://localhost:8501`.
 
 ## Data
 
-**Official source:** [NYC Open Data — Heat Vulnerability Index Rankings](https://data.cityofnewyork.us/Health/Heat-Vulnerability-Index-Rankings/4mhf-duep) (dataset ID `4mhf-duep`). The data is collected across different historical years. Live fetching means updated access to the published **historical dataset**, not real-time heat observations.
+**Official source:** [NYC Health Department Heat Vulnerability Explorer](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-features/hvi/). See [data provenance](data/README.md) for observation dates and reproducibility details.
 
 **Definition:** HVI 1 = lowest relative heat vulnerability; HVI 5 = highest. Higher HVI is not a forecast or a measured Fahrenheit value. Different input variables are part of the original published index; HeatWise does **not** calculate a new risk score. Read [NYC's interactive HVI explanation](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-features/hvi/).
 
