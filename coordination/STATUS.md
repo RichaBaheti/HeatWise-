@@ -56,4 +56,6 @@
 - HW-026 complete: Filtered self-reported KPIs, category and timeline charts, neighborhood totals, and summary CSV (`88dfd78916148d00aa77d029645684ebbcc32fbb`). 93 tests passed. Aggregation tests confirmed known zero versus unknown, coverage counts, filter combinations, grouping, and CSV provenance.
 
 - HW-027 complete: Planner prefill and related-project dashboard filter while retaining independent tracking (`49aeb30a2f7bf0b3759e30ff67dc954b33446598`). 94 tests passed. AppTest confirmed that starting from a draft creates no record, rejects unconfirmed save, and records actual counts only after explicit confirmation.
-- Next: HW-028 volunteer protocol and real browser usability checks.
+
+- HW-028 complete: Plain-language pilot protocol, clearer activity selection and navigation, and verified desktop and mobile workflows (`a87a81e8aaf80047ef685b2e73d7311b20841664`). 94 pytest tests passed. Chrome verified draft prefill, explicit create, edit, delete, JSON export and invalid/valid restore, filtered CSV, known zero versus unknown, isolated sessions, and keyboard save at 390 px. Six axe scans of the tracker and empty/populated dashboard at 1440 and 390 px found zero WCAG A/AA rule violations. Real volunteer sessions, manual screen-reader review, and physical-device testing are pending.
+- Next: HW-029 launch rights and privacy audit. Publication remains deferred.
