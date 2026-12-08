@@ -26,4 +26,6 @@
 ## HW-SPRINT-004
 
 - HW-014 complete: US-letter PDF reports for all official NTA codes (`7c0ad12a513fb557fd4b89996e32bf80d8d347e5`). v0.2 had 45 passing tests and a passing browser baseline. With reports, 49 tests passed. Chrome downloaded and parsed two one-page PDFs, including a canopy-only area. The representative Astoria page was rendered with macOS sips and visually checked.
-- Next: HW-015 community actions and source review.
+
+- HW-015 complete: Community Action with four sourced ideas, prerequisites, people and neighborhood context (`42ba4696f971f34d23427e1d7459aafb5d54da10`). 54 pytest tests passed. Chrome at 390 px verified a flagged area, missing HVI context, the cooling resource link, and no horizontal page overflow. Official NYC source links were checked.
+- Next: HW-016 deterministic narratives and borough summaries.
