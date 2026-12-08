@@ -15,6 +15,8 @@ from data_utils import (
     demo_data, filter_neighborhoods, load_boundaries, load_nyc_data, prepare_hvi,
 )
 
+from insights import show_neighborhood_profile
+
 OFFICIAL = "NYC official dataset"
 UPLOAD = "Upload CSV"
 DEMO = "Fictional demo"
@@ -43,6 +45,14 @@ def official_boundaries():
 @st.cache_data(ttl=3600, show_spinner="Loading NYC Parks canopy data…")
 def official_insights():
     return join_canopy(official_data(), load_canopy(), official_boundaries())
+
+
+def available_insights():
+    try:
+        return official_insights()
+    except (OSError, ValueError, RequestException):
+        st.info("NYC Parks canopy data is unavailable. Heat vulnerability scores are still available.")
+        return None
 
 
 def show_table(data, official=False):
@@ -114,11 +124,8 @@ def show_comparison(data, mode):
     scores = ", ".join(f"{name}: {score}" for name, score in zip(names, selected.hvi))
     st.plotly_chart(chart, alt=f"Heat vulnerability scores. {scores}.")
     if mode == OFFICIAL:
-        try:
-            insights = official_insights()
-        except (OSError, ValueError, RequestException):
-            st.info("NYC Parks canopy data is unavailable. Heat vulnerability scores are still available.")
-        else:
+        insights = available_insights()
+        if insights is not None:
             selected = selected.merge(insights[["nta_code", "canopy_pct"]], on="nta_code", validate="one_to_one")
             st.caption(f"Tree canopy is the share of land covered by tree crowns in {CANOPY_YEAR}. Blank canopy values are unavailable for that area.")
             st.markdown(f"[NYC Parks tree canopy source]({CANOPY_LAYER})")
@@ -289,8 +296,11 @@ def main():
     middle.metric("Highest HVI shown", f"{filtered.hvi.max()} / 5")
     right.metric("HVI scores of 4–5", f"{filtered.hvi.ge(4).sum():,}")
 
-    overview, comparison, geographic, methods = st.tabs(
-        ["Overview", "Compare", "Map", "Methods"], key="explorer_tab", on_change="rerun",
+    tabs = ["Overview", "Compare", "Map", "Methods"]
+    if mode == OFFICIAL:
+        tabs.append("Profile")
+    overview, comparison, geographic, methods, *profiles = st.tabs(
+        tabs, key="explorer_tab", on_change="rerun",
     )
     if overview.open:
         with overview:
@@ -304,6 +314,9 @@ def main():
     if methods.open:
         with methods:
             show_methods()
+    if profiles and profiles[0].open:
+        with profiles[0]:
+            show_neighborhood_profile(filtered, available_insights())
 
 
 main()
