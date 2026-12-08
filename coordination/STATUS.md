@@ -54,4 +54,6 @@
 - HW-025 complete: Session-only activity records, CRUD, and validated JSON restore (`ef6319992c2e8cb629a957ea4f88d2f1d42ec210`). The v0.4 baseline passed 68 tests and four Chrome suites. The tracker build passed 90 pytest tests, including confirmation, CRUD, round-trip, size, malformed JSON, missing counts and provenance.
 
 - HW-026 complete: Filtered self-reported KPIs, category and timeline charts, neighborhood totals, and summary CSV (`88dfd78916148d00aa77d029645684ebbcc32fbb`). 93 tests passed. Aggregation tests confirmed known zero versus unknown, coverage counts, filter combinations, grouping, and CSV provenance.
-- Next: HW-027 connect the planner and tracker without creating a record automatically.
+
+- HW-027 complete: Planner prefill and related-project dashboard filter while retaining independent tracking (`49aeb30a2f7bf0b3759e30ff67dc954b33446598`). 94 tests passed. AppTest confirmed that starting from a draft creates no record, rejects unconfirmed save, and records actual counts only after explicit confirmation.
+- Next: HW-028 volunteer protocol and real browser usability checks.
