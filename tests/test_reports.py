@@ -2,6 +2,7 @@ from datetime import date
 from io import BytesIO
 
 import pandas as pd
+import pytest
 from pypdf import PdfReader
 
 from data_utils import load_boundaries, load_nyc_data
@@ -47,3 +48,11 @@ def test_pdf_handles_missing_benchmark_and_both_measurements():
     _, text = read_report(None, None, median=None)
     assert text.count("Unavailable") == 2
     assert "paired measurements are missing" in text
+
+
+
+def test_invalid_report_directory_schema_is_rejected(tmp_path):
+    invalid = tmp_path / "directory.csv"
+    invalid.write_text("other\nA\n")
+    with pytest.raises(ValueError, match="missing required fields"):
+        research_areas(load_nyc_data(), None, load_boundaries(), path=invalid)

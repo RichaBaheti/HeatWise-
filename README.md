@@ -1,6 +1,6 @@
-# HeatWise v0.2
+# HeatWise v0.3
 
-HeatWise explores historical heat vulnerability and tree canopy across New York City. Search and filter 197 scored neighborhoods, compare them, explore official boundaries on a map, and download filtered heat records. Open Neighborhood profiles for individual scores and source measurements, Canopy explorer for the filtered scatterplot, and Community resources for NYC guidance and examples.
+HeatWise explores historical heat vulnerability and tree canopy across New York City. Search and filter 197 scored neighborhoods, compare them, explore official boundaries on a map, and download filtered heat records. Use Neighborhood profiles for individual scores, Canopy explorer for the scatterplot and borough summaries, Community Action for sourced ideas, and Reports for printable neighborhood PDFs. Research methods explains the measures and limits.
 
 ## Project verification and pilot
 
@@ -33,6 +33,12 @@ The default view uses the NYC Health Department’s published 2023 HVI and the D
 
 Use these results to frame questions and discuss priorities with residents. For research, cite the NYC Health Department and the underlying input dates. See the [HVI Explorer](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-features/hvi/) and [City Planning geography catalog](https://data.cityofnewyork.us/d/9nt8-h7nd).
 
+## Reports and community action
+
+Reports are one-page US-letter PDFs generated in memory and downloaded through Streamlit. They use the official directory of 262 NTAs. Select any area by name or code to see available historical measurements, the canopy benchmark, an interpretation, source links, and a generation date. Missing HVI or canopy is labeled unavailable. The NYC benchmark still uses only the areas with both measures.
+
+Community Action offers four ideas with prerequisites, people who could help, and links to the relevant NYC agencies. The optional neighborhood context uses the existing HVI and canopy rule to suggest questions. Use residents' experiences and site checks to guide any proposal.
+
 ## Upload a CSV
 
 Use `neighborhood` and integer `hvi` from 1 to 5. Optional columns are `vegetation_pct`, `surface_temp_f`, `latitude`, and `longitude`. Use paired decimal-degree coordinates for the optional pin map. Uploads are limited to 10 MB. Rows with missing names, invalid scores, or duplicate names are skipped, and uploaded scores are labeled separately from official NYC scores.
@@ -56,9 +62,10 @@ python -m streamlit run app.py --server.headless true --server.address 127.0.0.1
 python -m pip install playwright==1.65.3
 python tests/browser_smoke.py /tmp/heatwise-qa --extended
 python tests/browser_insights.py /tmp/heatwise-insights
+python tests/browser_research.py /tmp/heatwise-research
 ```
 
-The v0.2 browser check uses the validated canopy snapshot from `python -m canopy`. See [verification details](coordination/QA-REPORT.md).
+The browser checks use the validated canopy snapshot from `python -m canopy`. Set `HEATWISE_URL` when using a different local port. The test suite reads generated PDFs with pypdf, and a PDF viewer can inspect the downloaded report before printing. See [verification details](coordination/QA-REPORT.md).
 
 ## Deploy to Streamlit Community Cloud
 

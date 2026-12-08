@@ -56,7 +56,9 @@ with sync_playwright() as playwright:
     expect(page.get_by_role("heading", name="Median tree canopy by borough and HVI category")).to_be_visible()
     expect(page.locator(".js-plotly-plot")).to_have_count(2)
     expect(page.get_by_test_id("stDataFrame").last).to_be_visible()
-    page.get_by_role("heading", name="Median tree canopy by borough and HVI category").scroll_into_view_if_needed()
+    page.get_by_role("heading", name="Median tree canopy by borough and HVI category").evaluate(
+        "heading => document.querySelector('[data-testid=stMain]').scrollTop += heading.getBoundingClientRect().top - 72"
+    )
     page.screenshot(path=destination / "heatwise-v03-borough-summary.png")
 
     navigate(page, "Overview")

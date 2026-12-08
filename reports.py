@@ -30,11 +30,15 @@ def research_areas(hvi: pd.DataFrame, canopy: pd.DataFrame | None, boundaries: d
     roster = pd.read_csv(path, dtype="string").rename(
         columns={"NTA2020": "nta_code", "NTAName": "neighborhood", "BoroName": "borough"}
     )
+    required = {"nta_code", "neighborhood", "borough"}
+    if not required.issubset(roster.columns):
+        raise ValueError("The official NTA directory is missing required fields.")
     ids = {item["properties"]["NTA2020"] for item in boundaries["features"]}
     if (
         not roster.nta_code.str.fullmatch(NTA_CODE_PATTERN, na=False).all()
         or roster.nta_code.duplicated().any()
         or set(roster.nta_code) != ids
+        or not set(hvi.nta_code).issubset(ids)
         or roster[["neighborhood", "borough"]].isna().any().any()
     ):
         raise ValueError("The official NTA roster does not match the boundary data.")

@@ -35,3 +35,11 @@ The canopy measurement is distinct from the HVI's 2017 vegetation input. Geograp
 ## Official neighborhood directory
 
 `nyc-nta-names.csv` contains only NTA2020, NTAName, and BoroName from the [same City Planning boundary service](https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/ArcGIS/rest/services/NYC_Neighborhood_Tabulation_Areas_2020/FeatureServer/0/query?where=1%3D1&outFields=NTA2020%2CNTAName%2CBoroName&returnGeometry=false&f=json), retrieved 2026-12-08. All 262 directory codes match the bundled geometry exactly. Reports use City Planning names including statistical areas such as parks and airports. They can include canopy for areas without a published HVI. The 197-paired-area benchmark has the same definition as the neighborhood profile and scatterplot.
+
+## Comparison narratives and borough summaries
+
+The comparison view describes the first two selected areas in selection order and gives each selected area an individual canopy comparison against the fixed NYC reference, when available. HVI categories are compared as ordered groups. Canopy differences are in percentage points, rounded to two decimals. A missing measurement generates an availability note. Neither measure is imputed.
+
+Borough summaries first apply the selected borough and HVI filters, then group scored areas by borough and HVI category. The median is computed from available canopy in each group. The table counts all scored areas in the group and splits them into with-canopy and without-canopy counts. Canopy-only areas remain available in reports. Groups without canopy have a blank median and no marker. Marker size represents the number of areas with canopy. Small or uneven groups and overlapping methodological inputs limit interpretation. There is no significance test, causal estimate, or forecast.
+
+The report and Community Action views use the official 2020 NTA directory, with recorded borough assignment, and do not invent measurements for unscored or unmatched areas. Reports give the local New York date at generation and cite each data source. The canopy source is queried or read from a locally downloaded snapshot outside Git.

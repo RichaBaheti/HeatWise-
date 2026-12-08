@@ -57,3 +57,14 @@ Local verification on 2026-12-08, macOS with Python 3.11 and Google Chrome via P
 | `git diff --check` | Passed. |
 
 One source-year limitation is that the 2021 canopy measure and published 2023 HVI use different observation periods. The median is unweighted over matched, scored NTAs. NYC Parks’ item references NYC.gov terms and provides no separate permissive license. The canopy snapshot is kept local for this release. GitHub and hosted deployment remain deferred. Physical devices, other browser engines, and screen-reader behavior remain unverified for the new views.
+
+## HW-SPRINT-004 local release verification
+
+- Identified v0.2 at `e8aa2064e2139d726ac53ccb933933958d803913`. The baseline ran 45 pytest cases and passed the existing Chrome smoke tests. The original local process was left running while testing the release candidate on separate localhost ports.
+- Installed `requirements.txt` into a fresh Python 3.11 environment. `python -m pip check` reported no broken dependencies. Streamlit startup returned `ok` at its local health endpoint. `python -m pytest -q` passed all 59 cases in the clean environment.
+- Verified 262 exact directory-to-boundary keys, 197 HVI scores, and 262 available canopy percentages in the local snapshot. Parsed all 262 generated reports and confirmed each had one 612 × 792 point page and the matching NTA identifier. Unit tests exercised missing measurements, zero canopy, an absent benchmark, and an invalid directory schema.
+- `python tests/browser_research.py ../v03-qa` against the QA app downloaded and parsed two actual PDFs, one for Astoria (Central) and one for St. Michael's Cemetery with canopy and no HVI. It verified the borough chart and table, two comparison narratives, neighborhood context including missing data, and Research methods on a 390 px viewport.
+- `python tests/browser_smoke.py ../v03-qa/legacy --extended` and `python tests/browser_insights.py ../v03-qa/insights` passed. They covered existing official, upload, demo, filtering, compare, map, CSV, profile, scatterplot and empty-state flows.
+- Reviewed the downloaded representative PDF rendered by macOS sips on white, and inspected desktop and 390 px mobile screenshots. The bundled Poppler renderer failed to initialize its font configuration on this host; macOS rendering provided the visual check.
+- Axe-core 4.10.3 checked eight combinations of Reports, Community Action, Research methods, and Canopy explorer at 1440 and 390 px. It reported no automated violations. Some framework ARIA and chart contrast checks were inconclusive for Canopy explorer. Physical mobile devices, screen readers, and live hosting remain unverified.
+- The canopy snapshot remains outside Git. No repository was published or deployed. The commit-email and canopy-terms questions remain open.
