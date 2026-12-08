@@ -14,3 +14,6 @@
 - 2026-12-08 — Generate letter-size research PDFs in memory with ReportLab and vector bars. The Streamlit download requires no browser printing or external renderer. Reports use the complete City Planning NTA directory, so a report can include canopy without an HVI score. The benchmark still uses the scored areas with both measures.
 
 - 2026-12-08 — Keep planner edits in Streamlit session memory under keys separate from view widgets. Changing the category preserves the text until the user applies a template. There is no account, draft import, database, or external submission.
+
+- 2026-12-08 — Keep the NYC Council Landsat view as a linked reference. Its raster measurements, time range, and geographic units differ from HeatWise's statistical areas.
+- 2026-12-08 — Require preparation before a proposal download. The prepared PDF is held in the active session and cleared when draft fields change. Source observations are checked again before offering the prepared file. This avoids serving a previous draft after a navigation or widget rerun.

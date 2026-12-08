@@ -20,7 +20,7 @@ Say: “We’re testing the app. Each task and question is optional. You can sto
 2. Read the HVI and tree canopy values. Ask the volunteer to explain what the two values mean and whether either tells them today’s outdoor temperature.
 3. Select **Plan a project for this neighborhood**. Choose **Extreme-heat awareness** and apply its template. Ask what the proposed measures are meant to count.
 4. Replace one activity with a fictional example, such as “Check a draft handout with a school club.” Visit **Research methods** and return to **Project Planner**. Check that the edit remains.
-5. Download the draft proposal. Find the edited text and explain whether the project or its partners have been approved. If they prefer to skip downloading, ask them to point out where they would do it.
+5. Select **Prepare draft proposal**, then **Download draft proposal (PDF)**. Find the edited text and explain whether the project or its partners have been approved. If they prefer to skip downloading, ask them to point out where they would do it.
 
 After the questions, clarify that Astoria (Central) has historical HVI 2 of 5 and 2021 tree canopy of 13.69%. The PDF describes a draft, and its proposed measures and partners still need confirmation. Remove fictional test downloads when finished.
 

@@ -33,6 +33,10 @@ def test_planner_keeps_edits_and_missing_hvi_across_navigation():
         nav.set_value("Project Planner").run()
         app.selectbox(key="_planner_area").set_value("QN0171").run()
         app.text_input(key="_planner_title").set_value("My custom plan").run()
+        app.selectbox(key="_planner_category").set_value(None).run()
+        assert any("Choose a project category" in note.value for note in app.info)
+        assert app.text_input(key="_planner_title").value == "My custom plan"
+        assert not app.exception
         app.selectbox(key="_planner_category").set_value("Extreme-heat awareness").run()
         assert app.text_input(key="_planner_title").value == "My custom plan"
         app.radio(key="heatwise_view").set_value("Research methods").run()

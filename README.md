@@ -1,6 +1,6 @@
-# HeatWise v0.3
+# HeatWise v0.4
 
-HeatWise explores historical heat vulnerability and tree canopy across New York City. Search and filter 197 scored neighborhoods, compare them, explore official boundaries on a map, and download filtered heat records. Use Neighborhood profiles for individual scores, Canopy explorer for the scatterplot and borough summaries, Community Action for sourced ideas, and Reports for printable neighborhood PDFs. Research methods explains the measures and limits.
+HeatWise explores historical heat vulnerability and tree canopy across New York City. Search and filter 197 scored neighborhoods, compare them, explore official boundaries on a map, and download filtered heat records. Use Neighborhood profiles for individual scores, Canopy explorer for the scatterplot and borough summaries, Community Action for sourced ideas, and Reports for printable neighborhood PDFs. Research methods explains the measures and limits. Project Planner turns verified area context into an editable, local community project draft.
 
 ## Project verification and pilot
 
@@ -39,6 +39,14 @@ Reports are one-page US-letter PDFs generated in memory and downloaded through S
 
 Community Action offers four ideas with prerequisites, people who could help, and links to the relevant NYC agencies. The optional neighborhood context uses the existing HVI and canopy rule to suggest questions. Use residents' experiences and site checks to guide any proposal.
 
+## Plan a community project
+
+Open **Project Planner** or select **Plan a project for this neighborhood** from a profile. The four starting templates cover shade assessment, tree stewardship and planting feasibility, extreme-heat awareness, and environmental education. Changing the category displays its guidance while keeping your edits. **Apply selected template** replaces the editable text.
+
+Choose a neighborhood, title and goal, then select **Prepare draft proposal** and **Download draft proposal (PDF)**. Edits clear the prepared file so the export reflects the current draft. Review the proposal before sharing. The app's historical measures are shown separately from proposed activities, possible partners, and success measures. Partner participation is unconfirmed. Drafts are kept in the active Streamlit session, without accounts, file storage or a database. Closing the session ends editable access. The PDF is a shareable document. Use **Reset options** to discard your draft after confirmation.
+
+On the HVI map, use the neighborhood picker to outline a visible area and open its profile. The [Council’s separate Heat and Cooling Equity work](https://council.nyc.gov/data/heat/) uses historical Landsat land surface temperature at raster scale. HeatWise keeps that source separate from its NTA-based comparisons. See the [v0.4 local volunteer pilot extension](coordination/PILOT-V04.md).
+
 ## Upload a CSV
 
 Use `neighborhood` and integer `hvi` from 1 to 5. Optional columns are `vegetation_pct`, `surface_temp_f`, `latitude`, and `longitude`. Use paired decimal-degree coordinates for the optional pin map. Uploads are limited to 10 MB. Rows with missing names, invalid scores, or duplicate names are skipped, and uploaded scores are labeled separately from official NYC scores.
@@ -63,6 +71,7 @@ python -m pip install playwright==1.65.3
 python tests/browser_smoke.py /tmp/heatwise-qa --extended
 python tests/browser_insights.py /tmp/heatwise-insights
 python tests/browser_research.py /tmp/heatwise-research
+python tests/browser_planner.py /tmp/heatwise-planner
 ```
 
 The browser checks use the validated canopy snapshot from `python -m canopy`. Set `HEATWISE_URL` when using a different local port. The test suite reads generated PDFs with pypdf, and a PDF viewer can inspect the downloaded report before printing. See [verification details](coordination/QA-REPORT.md).

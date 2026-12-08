@@ -52,6 +52,7 @@ FIELDS = {
     "metrics": ("Proposed success measures", 1200),
 }
 STATE_KEY = "heatwise_project_draft"
+PREPARED_KEY = "heatwise_prepared_proposal"
 WIDGET_PREFIX = "_planner_"
 
 
@@ -68,6 +69,8 @@ def draft_errors(draft: dict, valid_codes) -> list[str]:
     errors = []
     if draft.get("area") not in valid_codes:
         errors.append("Choose a neighborhood.")
+    if draft.get("category") not in TEMPLATES:
+        errors.append("Choose a project category.")
     for field in ("title", "objective"):
         if not draft[field].strip():
             errors.append(f"Enter a {FIELDS[field][0].lower()}.")
@@ -78,10 +81,12 @@ def draft_errors(draft: dict, valid_codes) -> list[str]:
 
 
 def save_field(field: str):
+    st.session_state.pop(PREPARED_KEY, None)
     st.session_state[STATE_KEY][field] = st.session_state[WIDGET_PREFIX + field]
 
 
 def update_fields(draft: dict, fields):
+    st.session_state.pop(PREPARED_KEY, None)
     st.session_state[STATE_KEY] = draft
     for field in fields:
         st.session_state[WIDGET_PREFIX + field] = draft[field]
@@ -89,7 +94,8 @@ def update_fields(draft: dict, fields):
 
 def apply_selected_template():
     draft = st.session_state[STATE_KEY]
-    update_fields(select_template(draft, draft["category"]), FIELDS)
+    if draft["category"] in TEMPLATES:
+        update_fields(select_template(draft, draft["category"]), FIELDS)
 
 
 def reset_draft():
@@ -131,7 +137,7 @@ def show_planner(areas: pd.DataFrame | None):
     right.selectbox("Project category", list(TEMPLATES), index=None, key=WIDGET_PREFIX + "category",
                     on_change=save_field, args=("category",))
     st.caption("Changing the category keeps your edits. Applying its template replaces the draft text below.")
-    st.button("Apply selected template", on_click=apply_selected_template)
+    st.button("Apply selected template", on_click=apply_selected_template, disabled=draft["category"] not in TEMPLATES)
     if code is not None:
         area = by_code.loc[code]
         hvi = "Unavailable" if pd.isna(area.hvi) else f"{int(area.hvi)} of 5"
@@ -139,18 +145,21 @@ def show_planner(areas: pd.DataFrame | None):
         st.subheader("Historical neighborhood observations")
         st.write(f"{area.borough} · 2020 NTA {code} · {HVI_YEAR} HVI: {hvi} · {CANOPY_YEAR} tree canopy: {cover}")
 
-    guidance = GUIDANCE[draft["category"]]
-    with st.expander("Planning guidance and official resources", expanded=True):
-        st.write(guidance.purpose)
-        st.write(guidance.context)
-        st.markdown(f"**Check before starting**  \n{guidance.prerequisites}")
-        st.markdown(f"**Possible challenge**  \n{guidance.challenge}")
-        st.markdown("**Suggested starting points**")
-        st.write(TEMPLATES[draft["category"]][3])
-        st.write(f"Potential partners: {TEMPLATES[draft['category']][4]}")
-        st.write(f"Proposed activity measures: {TEMPLATES[draft['category']][6]}")
-        for label, url in guidance.resources:
-            st.markdown(f"[{label}]({url})")
+    guidance = GUIDANCE.get(draft["category"])
+    if guidance is None:
+        st.info("Choose a project category to view its planning guidance.")
+    else:
+        with st.expander("Planning guidance and official resources", expanded=True):
+            st.write(guidance.purpose)
+            st.write(guidance.context)
+            st.markdown(f"**Check before starting**  \n{guidance.prerequisites}")
+            st.markdown(f"**Possible challenge**  \n{guidance.challenge}")
+            st.markdown("**Suggested starting points**")
+            st.write(TEMPLATES[draft["category"]][3])
+            st.write(f"Potential partners: {TEMPLATES[draft['category']][4]}")
+            st.write(f"Proposed activity measures: {TEMPLATES[draft['category']][6]}")
+            for label, url in guidance.resources:
+                st.markdown(f"[{label}]({url})")
     st.subheader("Draft project details")
     st.caption("Success measures record proposed counts or activities. Enter plans here before any work takes place.")
     draft_input(st, "title")
@@ -169,9 +178,14 @@ def show_planner(areas: pd.DataFrame | None):
         for error in errors:
             st.info(error)
     else:
-        proposal = make_proposal(draft, by_code.loc[code], guidance, report_date())
-        st.download_button("Download draft proposal (PDF)", proposal, f"heatwise-{code.lower()}-draft-proposal.pdf",
-                           mime="application/pdf", on_click="ignore")
+        area = by_code.loc[code]
+        observations = tuple(None if pd.isna(value) else value for value in (area.hvi, area.canopy_pct))
+        if st.button("Prepare draft proposal"):
+            st.session_state[PREPARED_KEY] = (observations, make_proposal(draft, area, guidance, report_date()))
+        prepared = st.session_state.get(PREPARED_KEY)
+        if prepared is not None and prepared[0] == observations:
+            st.download_button("Download draft proposal (PDF)", prepared[1], f"heatwise-{code.lower()}-draft-proposal.pdf",
+                               mime="application/pdf", on_click="ignore", key="project_proposal_download")
     st.caption("Review the file before sharing. The PDF labels the project as a draft and keeps potential partners and proposed measures separate from observations.")
 
     with st.expander("Reset options"):

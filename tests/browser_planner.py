@@ -31,13 +31,17 @@ def check_map(browser):
     choose_area(phone, "Highlight a mapped neighborhood", "QN0103")
     expect(phone.get_by_text("Selected: Astoria (Central) (QN0103)", exact=False)).to_be_visible()
     expect(phone.get_by_text("2021 tree canopy: 13.69%", exact=False)).to_be_visible()
-    expect(phone.locator("canvas.maplibregl-canvas")).to_be_visible()
+    selected_map = phone.get_by_role("figure", name="Selected outline: Astoria (Central) (QN0103)", exact=False)
+    canvas = selected_map.locator("canvas.maplibregl-canvas")
+    expect(canvas).to_be_visible(timeout=20000)
     phone.wait_for_function("""() => {
-        const data = document.querySelector('.js-plotly-plot')?.data;
+        const data = Array.from(document.querySelectorAll('.js-plotly-plot')).find(plot => plot.data?.length === 3)?.data;
         return data?.[0].locations.length === 197 && data[2]?.name === 'Selected neighborhood outline';
     }""")
     assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-    phone.get_by_role("button", name="Open selected neighborhood profile").scroll_into_view_if_needed()
+    canvas.evaluate(
+        "canvas => document.querySelector('[data-testid=stMain]').scrollTop += canvas.getBoundingClientRect().top - 260"
+    )
     phone.screenshot(path=DEST / "heatwise-v04-map-mobile.png")
     phone.get_by_role("button", name="Open selected neighborhood profile").click()
     expect(phone.get_by_role("heading", name="Astoria (Central)", exact=True)).to_be_visible()
@@ -85,19 +89,24 @@ def check_planner(browser):
     )
     page.get_by_role("heading", name="Community Project Planner").scroll_into_view_if_needed()
     page.screenshot(path=DEST / "heatwise-v04-planner.png")
-    with page.expect_response(lambda r: "/media/" in r.url and r.url.endswith(".pdf")) as response:
-        with page.expect_download() as out:
-            page.get_by_role("button", name="Download draft proposal (PDF)").click()
-    assert response.value.ok, (response.value.status, response.value.url)
+    page.get_by_role("button", name="Prepare draft proposal").click()
+    expect(page.get_by_role("button", name="Download draft proposal (PDF)")).to_be_visible()
+    with page.expect_download() as out:
+        page.get_by_role("button", name="Download draft proposal (PDF)").click()
     download = out.value
+    assert download.failure() is None, (download.failure(), download.suggested_filename)
     assert download.suggested_filename == "heatwise-qn0103-draft-proposal.pdf", download.suggested_filename
-    destination = DEST / download.suggested_filename
+    destination = DEST / "heatwise-qn0103-draft-proposal.pdf"
     download.save_as(destination)
     pdf = PdfReader(destination)
     text = " ".join(" ".join(part.extract_text().split()) for part in pdf.pages)
     for value in ["Astoria heat awareness draft", "13.69%", "2 of 5", "school club",
                   "Not an Approved or Completed Project", "Partner participation is unconfirmed."]:
         assert value in text, value
+    final_title = page.get_by_role("textbox", name="Project title")
+    final_title.fill("A new unsaved revision")
+    final_title.press("Tab")
+    expect(page.get_by_role("button", name="Download draft proposal (PDF)")).to_have_count(0)
     print(f"Desktop template, edited activity, navigation persistence and {len(pdf.pages)}-page proposal passed.", flush=True)
     page.close()
 
