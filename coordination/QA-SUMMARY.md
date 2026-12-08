@@ -14,3 +14,5 @@
 - HW-006 — Deferred with HW-005. Hosted startup, interactions and desktop/mobile checks have yet to be performed.
 
 - HW-007 — `a5280b8c244016df83b1fa2e274626334f2c016c`. All 197 unique NTA scores matched NYC Health indicator 2411 and all have official boundaries. Clarified the map, dates and attribution. Fixed uploaded comparisons, vegetation parsing, boolean score coercion and caption contrast. `python -m pytest -q`: 19 passed. Extended local Chrome smoke passed. Axe reported zero automatic violations across six views after fixes, with manual accessibility checks still pending.
+
+- HW-008 — `a782f8fc98cf794ea7459d9fe0b60886071bc989`. Prepared the optional questionnaire, protocol for 3–5 volunteers, de-identified recording plan, and research summary. Dry-ran the Astoria search, comparison reference scores, map join, and CSV task and verified the README link. Volunteer sessions and feedback are pending.
