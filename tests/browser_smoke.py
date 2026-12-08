@@ -1,10 +1,11 @@
 import csv
+import os
 from pathlib import Path
 import sys
 
 from playwright.sync_api import expect, sync_playwright
 
-BASE = "http://127.0.0.1:8766"
+BASE = os.getenv("HEATWISE_URL", "http://127.0.0.1:8766")
 DEST = Path(sys.argv[1]).resolve()
 DEST.mkdir(parents=True, exist_ok=True)
 

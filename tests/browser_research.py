@@ -1,11 +1,12 @@
 """Exercise research workflows against a locally running HeatWise instance."""
+import os
 from pathlib import Path
 import sys
 
 from playwright.sync_api import expect, sync_playwright
 from pypdf import PdfReader
 
-BASE = "http://127.0.0.1:8773"
+BASE = os.getenv("HEATWISE_URL", "http://127.0.0.1:8766")
 destination = Path(sys.argv[1])
 destination.mkdir(parents=True, exist_ok=True)
 
@@ -48,9 +49,35 @@ with sync_playwright() as playwright:
     text = download_report(page, "QN0171")
     assert "QN0171" in text and "Unavailable" in text and "Selected area" in text
     print("Downloaded and parsed two one-page reports, including an area without HVI.", flush=True)
+
+    navigate(page, "Canopy explorer")
+    expect(page.get_by_text("197 areas shown", exact=True)).to_be_visible()
+    page.get_by_text("Show borough summaries", exact=True).click()
+    expect(page.get_by_role("heading", name="Median tree canopy by borough and HVI category")).to_be_visible()
+    expect(page.locator(".js-plotly-plot")).to_have_count(2)
+    expect(page.get_by_test_id("stDataFrame").last).to_be_visible()
+    page.get_by_role("heading", name="Median tree canopy by borough and HVI category").scroll_into_view_if_needed()
+    page.screenshot(path=destination / "heatwise-v03-borough-summary.png")
+
+    navigate(page, "Overview")
+    search = page.get_by_role("textbox", name="Search neighborhood or NTA code")
+    search.fill("Astoria")
+    search.press("Enter")
+    expect(page.get_by_test_id("stMetricValue").first).to_have_text("4")
+    page.get_by_role("tab", name="Compare").press("Enter")
+    expect(page.get_by_text("Choose neighborhoods from the filtered results")).to_be_visible()
+    widget = page.get_by_test_id("stMultiSelect").filter(has_text="Choose up to 8 neighborhoods").get_by_role("combobox")
+    for count, name in enumerate(["Astoria (Central)", "Old Astoria-Hallets Point"], start=1):
+        widget.click()
+        page.get_by_role("option", name=name, exact=False).click()
+        page.wait_for_function("count => document.querySelector('.js-plotly-plot')?.data?.[0]?.y?.length === count", arg=count)
+    page.keyboard.press("Escape")
+    expect(page.get_by_text("4.38 percentage points lower", exact=False)).to_be_visible()
+    expect(page.get_by_text("HVI 2, lower than Old Astoria-Hallets Point", exact=False)).to_be_visible()
+    print("Borough median chart, sample counts and comparison narratives passed.", flush=True)
     mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     mobile.goto(BASE)
-    navigate(mobile, "Community resources")
+    navigate(mobile, "Community Action")
     expect(mobile.get_by_role("heading", name="Community Action")).to_be_visible()
     choose_area(mobile, "Neighborhood for action context", "BX0101")
     expect(mobile.get_by_text("tree canopy below the NYC reference median", exact=False)).to_be_visible()
@@ -59,5 +86,13 @@ with sync_playwright() as playwright:
     mobile.get_by_text("Share ways to find a cool place", exact=True).click()
     expect(mobile.get_by_role("link", name="NYC Cool Options finder")).to_be_visible()
     assert mobile.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    print("Community action context, missing HVI, resource link, and 390 px layout passed.", flush=True)
+    mobile.get_by_role("heading", name="Community Action").scroll_into_view_if_needed()
+    mobile.screenshot(path=destination / "heatwise-v03-community-mobile.png")
+    navigate(mobile, "Research methods")
+    expect(mobile.get_by_role("heading", name="Why coverage varies")).to_be_visible()
+    expect(mobile.get_by_text("197 with published HVI", exact=False)).to_be_visible()
+    assert mobile.get_by_test_id("stRadio").filter(has_text="Explore HeatWise").evaluate(
+        "nav => [...nav.querySelectorAll('label')].every(label => label.getBoundingClientRect().right <= innerWidth)"
+    )
+    print("Community action, missing HVI, research methods, and 390 px navigation passed.", flush=True)
     browser.close()

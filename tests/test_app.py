@@ -57,7 +57,7 @@ def test_official_navigation_keeps_community_available_after_no_heat_results():
     app = AppTest.from_file(APP_PATH, default_timeout=20).run()
     app.text_input[0].set_value("no matching area").run()
     assert "No neighborhoods match" in app.info[0].value
-    app.radio(key="heatwise_view").set_value("Community resources").run()
+    app.radio(key="heatwise_view").set_value("Community Action").run()
     assert "Community Action" in [heading.value for heading in app.header]
     assert not app.exception
 
@@ -100,6 +100,15 @@ def test_canopy_explorer_handles_a_failed_request_without_affecting_dashboard():
         app = AppTest.from_file(APP_PATH, default_timeout=20).run()
         app.radio(key="heatwise_view").set_value("Canopy explorer").run()
         assert any("NYC Parks canopy data is unavailable" in item.value for item in app.info)
-        app.radio(key="heatwise_view").set_value("Heat dashboard").run()
+        app.radio(key="heatwise_view").set_value("Overview").run()
     assert app.metric[0].value == "197"
+    assert not app.exception
+
+
+def test_methods_explain_nonmatching_coverage_and_difference_units():
+    app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    app.radio(key="heatwise_view").set_value("Research methods").run()
+    text = " ".join(item.value for item in app.markdown)
+    assert "262 official areas" in text and "197 with published HVI" in text
+    assert "percentage point" in text and not app.error
     assert not app.exception

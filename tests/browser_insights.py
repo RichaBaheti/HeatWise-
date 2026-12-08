@@ -1,11 +1,12 @@
 """Check the official v0.2 views on a localhost app with a downloaded canopy snapshot."""
+import os
 from pathlib import Path
 import re
 import sys
 
 from playwright.sync_api import expect, sync_playwright
 
-BASE = "http://127.0.0.1:8766"
+BASE = os.getenv("HEATWISE_URL", "http://127.0.0.1:8766")
 destination = Path(sys.argv[1])
 destination.mkdir(parents=True, exist_ok=True)
 
@@ -81,10 +82,11 @@ with sync_playwright() as playwright:
     expect(desktop.get_by_text("19.67%", exact=False)).to_be_visible()
     print("Scatterplot, hover, table, highlighting, filters and empty recovery passed.", flush=True)
 
-    navigate(desktop, "Community resources")
+    navigate(desktop, "Community Action")
     expect(desktop.get_by_role("heading", name="Understand the neighborhood scores")).to_be_visible()
+    desktop.get_by_text("Share ways to find a cool place", exact=True).click()
     expect(desktop.get_by_role("link", name="NYC Cool Options finder")).to_have_attribute("href", "https://finder.nyc.gov/coolingcenters/locations")
-    navigate(desktop, "Heat dashboard")
+    navigate(desktop, "Overview")
     expect(desktop.get_by_role("tab", name="Compare")).to_be_visible()
     assert not errors, errors
 
@@ -94,7 +96,7 @@ with sync_playwright() as playwright:
     for view, heading in [
         ("Neighborhood profiles", "Neighborhood profile"),
         ("Canopy explorer", "Canopy and vulnerability explorer"),
-        ("Community resources", "Community resources"),
+        ("Community Action", "Community Action"),
     ]:
         navigate(mobile, view)
         expect(mobile.get_by_role("heading", name=heading, exact=True)).to_be_visible()

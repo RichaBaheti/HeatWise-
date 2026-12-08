@@ -19,6 +19,7 @@ from data_utils import (
 
 from insights import canopy_benchmark, show_canopy_explorer, show_neighborhood_profile
 
+from methodology import show_research_methods
 from reports import make_report, report_date, research_areas
 
 OFFICIAL = "NYC official dataset"
@@ -373,10 +374,10 @@ def main():
 
     view = st.radio(
         "Explore HeatWise",
-        ["Heat dashboard", "Neighborhood profiles", "Canopy explorer", "Community resources", "Reports"],
+        ["Overview", "Neighborhood profiles", "Canopy explorer", "Community Action", "Reports", "Research methods"],
         horizontal=True, key="heatwise_view",
     )
-    if view == "Heat dashboard":
+    if view == "Overview":
         show_heat_dashboard(data, mode)
     elif view == "Neighborhood profiles":
         show_neighborhood_profile(data, available_insights())
@@ -384,8 +385,10 @@ def main():
         show_canopy_explorer(available_insights())
     elif view == "Reports":
         show_reports(data)
-    else:
+    elif view == "Community Action":
         show_community_action(available_research_areas(data))
+    else:
+        show_research_methods()
 
 
 main()
