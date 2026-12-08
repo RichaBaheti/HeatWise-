@@ -19,3 +19,9 @@
 - 2026-12-08 — Require preparation before a proposal download. The prepared PDF is held in the active session and cleared when draft fields change. Source observations are checked again before offering the prepared file. This avoids serving a previous draft after a navigation or widget rerun.
 
 - 2026-12-08 — Store completed activities in active Streamlit session memory only. A versioned JSON backup is the round-trip format. Validate all rows before replacing the current list. Keep missing counts distinct from true zeros and preserve self-reported provenance.
+
+## HW-SPRINT-006
+
+- User-confirmed activities live in an isolated Streamlit session. The JSON backup is the editable restore format, and restoring replaces the current list only after validation and confirmation. The dashboard CSV contains filtered neighborhood counts and no project or activity text.
+- Planned quantities stay in the planner. A draft supplies only its project title and neighborhood, and users explicitly record what happened. The tracker labels every record self-reported.
+- Local v0.5 can be released independently of a public launch. Any later launch depends on data rights for the actual source assets, an author-metadata decision, and an approved hosting setup that meets privacy and security requirements. See [launch readiness](LAUNCH-READINESS.md).

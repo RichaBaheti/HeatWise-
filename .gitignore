@@ -8,3 +8,11 @@ __pycache__/
 # NYC Parks local source snapshot (see data/README.md).
 data/nyc-canopy-2021.local.csv
 data/.canopy-*/
+
+# Explicit local HeatWise downloads, including duplicate browser downloads.
+heatwise-activities*.json
+heatwise-activity-summary*.csv
+heatwise-*-draft-proposal*.pdf
+heatwise-*-report*.pdf
+heatwise_filtered_results*.csv
+heatwise_example_format*.csv
