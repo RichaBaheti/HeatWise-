@@ -7,3 +7,8 @@
 - HW-003 — `56524970ad2a47ef93c0cce0e261819d612e7e24`. python -m pytest -q: 14 passed. Local Chrome desktop and 390 px mobile checks passed. Chrome verified literal search, the four-row Astoria CSV with provenance, two-neighborhood comparison, empty state, MapLibre canvas with 197 locations, mapped scores table, mobile NTA lookup and Methods navigation. Desktop overview and map screenshots were visually inspected.
 
 - HW-004 — `dfa6bc2c7bce794a9bf2e6535a4944cd22e38720`. Clean Python 3.11 install, pip check, 16 pytest passes, Linux wheel resolution dry run, and desktop and 390 px mobile Chrome suite passed. Final overview, map and mobile screenshots visually inspected. Ran python -m pytest -q, python -m pip check, and python tests/browser_smoke.py ../heatwise-final-screens --extended. Verified keyboard tab activation, valid and malformed uploads, safe CSV export, official map, missing data and a clean run from the pinned requirements. A formal accessibility audit and Cloud deployment remain unverified.
+
+## HW-SPRINT-002
+
+- HW-005 — Local preflight complete. Verified a clean initial checkout and the unchanged v0.1 tag at `dbe4f19e45b5af54ed31fd1eca66ea883b984d3a`. A filename and size review and pattern scan of 44 reachable Git blobs found no credential-pattern matches or tracked local artifacts. Git author/committer metadata contains a work email. There is no remote, and GitHub CLI reports an invalid credential. The user deferred publication.
+- HW-006 — Deferred with HW-005. Hosted startup, interactions and desktop/mobile checks have yet to be performed.

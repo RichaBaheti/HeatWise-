@@ -1,4 +1,4 @@
 # Open decisions
 
-- Which GitHub repository should receive HeatWise, and when is publication authorized? No remote is configured. The earlier GitHub CLI browser sign-in did not complete successfully.
-- After publication approval, run the README’s hosted Community Cloud acceptance checks against the deployed app.
+- HW-005: The user deferred GitHub. Resume when the existing or newly approved repository URL, an authenticated account with repository access, and explicit push authorization are provided. The existing history contains a work email in Git author and committer metadata. Confirm that this metadata may be published before pushing the unchanged history.
+- HW-006: Public Streamlit deployment needs separate user authorization and access to the approved repository. Hosted acceptance checks remain pending.
