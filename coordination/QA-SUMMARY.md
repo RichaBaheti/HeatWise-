@@ -50,3 +50,5 @@
 - HW-021 — `271e5058d0f1e1fcef0dcb4810411ee7d5efb7fe`. 64 tests passed. Chrome at 390 px verified 197 scored map polygons, selected outline, dated canopy and HVI, and direct profile navigation. Council Landsat data remains a separate linked reference because its raster and period differ.
 
 - HW-022 — `985aae9f51f5fdd6606e9953e07cc2b26a475d37`. 67 tests passed, including long content spanning pages, unconfirmed partners, missing values and size limits. Chrome downloaded a two-page edited draft. Both pages were rendered and visually inspected.
+
+- HW-023 — `5407ceafd6164ac2bc114536a33a5ea1b7405579`. 68 tests passed. Chrome at 390 px verified keyboard activation, preselected context, no horizontal overflow, and confirmed reset. Desktop verified edits surviving navigation and the proposal HTTP response, filename and contents. Stable PDF bytes prevent stale media links across reruns.
