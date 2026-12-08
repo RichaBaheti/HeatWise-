@@ -30,4 +30,6 @@
 - HW-015 complete: Community Action with four sourced ideas, prerequisites, people and neighborhood context (`42ba4696f971f34d23427e1d7459aafb5d54da10`). 54 pytest tests passed. Chrome at 390 px verified a flagged area, missing HVI context, the cooling resource link, and no horizontal page overflow. Official NYC source links were checked.
 
 - HW-016 complete: Rule-based comparison narratives and borough-by-HVI canopy summaries (`d7749c7ab3b78ffb8ccd75981935e15aca469793`). 57 pytest tests passed. Tests cover ordered HVI categories, percentage points, ties, missing measures, group medians, and included and excluded counts.
-- Next: HW-017 navigation, methods, and mobile clarity.
+
+- HW-017 complete: Clear navigation, source dates, coverage, and plain-language methodology (`c5bd93de8670421a63def4681672abd9fa5da546`). 58 tests passed in a clean environment. Chrome verified research methods and accessible navigation within a 390 px viewport. Existing dashboard and canopy browser suites passed with the updated navigation.
+- Next: HW-018 final QA and local release.

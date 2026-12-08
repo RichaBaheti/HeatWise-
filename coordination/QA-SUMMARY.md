@@ -36,3 +36,5 @@
 - HW-015 — `42ba4696f971f34d23427e1d7459aafb5d54da10`. 54 pytest tests passed. Chrome at 390 px verified a flagged area, missing HVI context, the cooling resource link, and no horizontal page overflow. Official NYC source links were checked.
 
 - HW-016 — `d7749c7ab3b78ffb8ccd75981935e15aca469793`. 57 pytest tests passed. Tests cover ordered HVI categories, percentage points, ties, missing measures, group medians, and included and excluded counts.
+
+- HW-017 — `c5bd93de8670421a63def4681672abd9fa5da546`. 58 tests passed in a clean environment. Chrome verified research methods and accessible navigation within a 390 px viewport. Existing dashboard and canopy browser suites passed with the updated navigation.
