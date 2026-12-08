@@ -26,3 +26,5 @@
 - HW-011 — `ffcba665618b59be6340c56c2e37637f8915e33d`. 40 pytest tests passed. The highlight regression checks HVI 4–5, strict below-median canopy, and missing values. Live interface and export regressions are scheduled for HW-013.
 
 - HW-012 — `175a1f5927e7497ead2b72be20c124ea7253ada0`. 41 pytest tests passed. Navigation can reach the community view even after an empty dashboard search. Retained the existing heat dashboard, upload, demo, Compare, Map, Methods and export.
+
+- HW-013 — `bea0fe8afb882b53939bc3aa925610dcee7d92b8`. 45 pytest cases passed; pip check reported no broken requirements. The legacy and new Chrome suites passed, including 390 px viewport checks, tooltip, exact profile values and CSV regression. The live canopy query returned 262 validated rows. Inspected desktop and mobile screenshots.

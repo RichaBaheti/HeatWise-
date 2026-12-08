@@ -1,7 +1,8 @@
 # Engineering status
 
-- Current sprint: HW-SPRINT-003. HW-007 and HW-008 were accepted as locally engineering-complete.
-- Release: v0.1 preserved at `dbe4f19e45b5af54ed31fd1eca66ea883b984d3a`
+- Last completed sprint: HW-SPRINT-003. HW-007 and HW-008 were accepted as locally engineering-complete.
+- Local release: v0.2.
+- Earlier release: v0.1 preserved at `dbe4f19e45b5af54ed31fd1eca66ea883b984d3a`
 - HW-005: Local preflight complete. GitHub access and publication deferred.
 - HW-006: Hosted deployment and acceptance checks deferred.
 - HW-007 complete: `a5280b8c244016df83b1fa2e274626334f2c016c`. Verified all NYC scores and boundaries, improved chart/map interpretation and accessibility, and fixed uploaded comparisons.
@@ -19,4 +20,6 @@
 - HW-011 complete: Filtered scatterplot with an optional high-HVI/low-canopy rule, tooltips and score table (`ffcba665618b59be6340c56c2e37637f8915e33d`). 40 pytest tests passed. The highlight regression checks HVI 4–5, strict below-median canopy, and missing values. Live interface and export regressions are scheduled for HW-013.
 
 - HW-012 complete: Official-data navigation and community guidance (`175a1f5927e7497ead2b72be20c124ea7253ada0`). 41 pytest tests passed. Navigation can reach the community view even after an empty dashboard search. Retained the existing heat dashboard, upload, demo, Compare, Map, Methods and export.
-- Next: HW-013 browser checks, failure coverage, documentation and local v0.2 release.
+
+- HW-013 complete: Local v0.2 acceptance complete (`bea0fe8afb882b53939bc3aa925610dcee7d92b8`). 45 pytest cases passed; pip check reported no broken requirements. The legacy and new Chrome suites passed, including 390 px viewport checks, tooltip, exact profile values and CSV regression. The live canopy query returned 262 validated rows. Inspected desktop and mobile screenshots.
+- Next: Run the prepared local volunteer pilot. Review canopy reuse terms before any separately authorized repository publication or hosted deployment.
