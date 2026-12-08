@@ -15,7 +15,7 @@ from data_utils import (
     demo_data, filter_neighborhoods, load_boundaries, load_nyc_data, prepare_hvi,
 )
 
-from insights import show_neighborhood_profile
+from insights import show_canopy_explorer, show_neighborhood_profile
 
 OFFICIAL = "NYC official dataset"
 UPLOAD = "Upload CSV"
@@ -298,8 +298,8 @@ def main():
 
     tabs = ["Overview", "Compare", "Map", "Methods"]
     if mode == OFFICIAL:
-        tabs.append("Profile")
-    overview, comparison, geographic, methods, *profiles = st.tabs(
+        tabs.extend(["Profile", "Canopy"])
+    overview, comparison, geographic, methods, *insight_tabs = st.tabs(
         tabs, key="explorer_tab", on_change="rerun",
     )
     if overview.open:
@@ -314,9 +314,14 @@ def main():
     if methods.open:
         with methods:
             show_methods()
-    if profiles and profiles[0].open:
-        with profiles[0]:
-            show_neighborhood_profile(filtered, available_insights())
+    if insight_tabs:
+        profile, canopy = insight_tabs
+        if profile.open:
+            with profile:
+                show_neighborhood_profile(filtered, available_insights())
+        if canopy.open:
+            with canopy:
+                show_canopy_explorer(available_insights())
 
 
 main()

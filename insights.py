@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from canopy import CANOPY_LAYER, CANOPY_YEAR
-from data_utils import DATASET_PAGE, HVI_YEAR
+from data_utils import BOROUGHS, DATASET_PAGE, HVI_LEVELS, HVI_YEAR, filter_neighborhoods
 
 
 def canopy_benchmark(data: pd.DataFrame) -> tuple[float | None, int]:
@@ -75,4 +75,90 @@ def show_neighborhood_profile(neighborhoods: pd.DataFrame, matched: pd.DataFrame
     if measurements:
         st.markdown("\n".join(f"- {measurement}" for measurement in measurements))
     st.caption("The measures describe historical conditions. They cannot establish what caused an individual score or predict local temperature changes.")
+    show_insight_sources()
+
+
+def high_hvi_low_canopy(data: pd.DataFrame, median: float) -> pd.Series:
+    return data.hvi.ge(4) & data.canopy_pct.lt(median)
+
+
+def show_canopy_explorer(matched: pd.DataFrame | None):
+    st.header("Canopy and vulnerability explorer")
+    st.write("Explore whether neighborhood tree canopy and heat vulnerability vary together. Each point represents one 2020 neighborhood tabulation area.")
+    if matched is None:
+        show_insight_sources()
+        return
+
+    median, sample_size = canopy_benchmark(matched)
+    if median is None:
+        st.info("No NYC neighborhoods have both a published HVI score and a verified canopy value.")
+        show_insight_sources()
+        return
+
+    left, right = st.columns(2)
+    boroughs = left.multiselect("Canopy explorer boroughs", sorted(BOROUGHS.values()), help="Leave blank to include all boroughs.")
+    levels = right.multiselect("Canopy explorer HVI levels", HVI_LEVELS, default=HVI_LEVELS)
+    highlight = st.checkbox("Highlight high HVI and lower canopy")
+    st.caption(
+        f"The highlight uses HVI 4–5 and canopy below {median:.2f}%, the median of all {sample_size} scored areas with canopy data. "
+        "The benchmark stays fixed as you filter."
+    )
+
+    filtered = filter_neighborhoods(matched, levels, "", boroughs or None)
+    paired = filtered.dropna(subset=["canopy_pct"]).copy()
+    omitted = len(filtered) - len(paired)
+    if filtered.empty:
+        st.info("No neighborhoods match these filters. Select a borough or adjust the HVI levels.")
+    elif paired.empty:
+        st.info("The selected neighborhoods have no verified canopy percentages.")
+    if omitted:
+        st.caption(f"{omitted} filtered areas lack canopy percentages and are omitted from the chart.")
+    if paired.empty:
+        show_insight_sources()
+        return
+
+    if highlight:
+        flagged = high_hvi_low_canopy(paired, median)
+        paired["highlighted"] = flagged.map({True: "Yes", False: "No"})
+        groups = [(paired[~flagged], "Other areas", "#276354", "circle"), (paired[flagged], "Highlighted", "#77365f", "diamond")]
+        st.write(f"**{len(paired)} areas shown · {flagged.sum()} highlighted**")
+    else:
+        groups = [(paired, "Neighborhoods", "#276354", "circle")]
+        st.write(f"**{len(paired)} areas shown**")
+
+    figure = go.Figure()
+    for group, label, color, symbol in groups:
+        if group.empty:
+            continue
+        figure.add_scatter(
+            mode="markers", x=group.canopy_pct, y=group.hvi, name=label,
+            customdata=group[["neighborhood", "nta_code", "borough"]],
+            marker=dict(color=color, symbol=symbol, size=9, opacity=0.77, line=dict(color="white", width=0.6)),
+            hovertemplate="%{customdata[0]} (%{customdata[1]})<br>%{customdata[2]}<br>Canopy: %{x:.2f}% · HVI %{y}<extra></extra>",
+        )
+    figure.update_layout(
+        xaxis_title=f"{CANOPY_YEAR} tree canopy (%)", yaxis_title=f"{HVI_YEAR} HVI score",
+        height=390, margin=dict(l=12, r=12, t=12, b=20),
+        showlegend=highlight, legend=dict(orientation="h", yanchor="bottom", y=1.01, x=0),
+    )
+    figure.update_xaxes(range=[0, 100])
+    figure.update_yaxes(range=[0.65, 5.35], tickmode="array", tickvals=list(HVI_LEVELS))
+    st.plotly_chart(
+        figure, alt=f"Scatterplot of {len(paired)} neighborhoods with canopy and HVI values. All points are listed in the table below.",
+    )
+    with st.expander("View canopy and HVI values as a table"):
+        columns = ["neighborhood", "nta_code", "borough", "hvi", "canopy_pct"]
+        if highlight:
+            columns.append("highlighted")
+        st.dataframe(
+            paired[columns], hide_index=True, column_config={
+                "neighborhood": "Neighborhood", "nta_code": "NTA code", "borough": "Borough",
+                "hvi": "HVI score", "canopy_pct": st.column_config.NumberColumn("Tree canopy (%)", format="%.2f"),
+                "highlighted": "Highlighted by rule",
+            },
+        )
+    st.caption(
+        "This historical comparison cannot establish cause, identify feasible planting sites, or predict temperature reductions. "
+        "Canopy and HVI use different observation periods, and the HVI already includes a separate vegetation measure."
+    )
     show_insight_sources()
