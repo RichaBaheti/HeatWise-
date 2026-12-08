@@ -44,3 +44,5 @@
 ## HW-SPRINT-005
 
 - HW-019 — `e1f02d8002ddfa4840e7bf959c5e42f5a9b19b97`. 59 baseline tests passed and 62 passed with the planner. AppTest verified category changes, edit retention across navigation, unavailable HVI, and explicit reset.
+
+- HW-020 — `503515bee264830b835be8e5b4227717f2543a69`. 63 tests passed. Tests cover category completeness and missing HVI. NYC311 tree and permit guidance, NYC Parks urban forest resources, NYC Health guidance, and the external Cool Options finder were checked.
