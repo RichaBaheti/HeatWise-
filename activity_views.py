@@ -2,11 +2,13 @@
 from datetime import date
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
 from activities import (
     ACTIVITY_TYPES, COUNT_FIELDS, delete_activity, export_backup, from_form, import_backup, save_activity,
 )
+from impact import breakdowns, filter_records, neighborhood_totals, summary_csv, totals
 from reports import report_date
 
 RECORDS_KEY = "heatwise_activity_records"
@@ -115,3 +117,61 @@ def show_tracker(areas: pd.DataFrame | None):
                     st.error(str(exc))
                 else:
                     update_records(imported, f"Restored {len(imported)} self-reported activity records.")
+
+
+def show_impact(areas: pd.DataFrame | None):
+    st.header("Community Impact")
+    st.write("Review self-reported activities from this session. These counts describe recorded work and participation.")
+    records = session_records()
+    if not records:
+        st.info("No activity records yet. Record a completed activity in Activity Tracker or restore a JSON backup.")
+        return
+    if areas is None:
+        st.info("The neighborhood directory is unavailable. Your current records stay in the session.")
+        return
+
+    labels = dict(zip(areas.nta_code, areas.neighborhood))
+    available = sorted({row.area for row in records}, key=labels.get)
+    months = sorted({row.occurred_on[:7] for row in records}, reverse=True)
+    left, right = st.columns(2)
+    kinds = left.multiselect("Filter by activity type", ACTIVITY_TYPES, placeholder="All activity types")
+    codes = right.multiselect("Filter by neighborhood", available, format_func=labels.__getitem__, placeholder="All neighborhoods")
+    month = st.selectbox("Filter by month", months, index=None, placeholder="All recorded months")
+    filtered = filter_records(records, kinds, codes, month)
+    if not filtered:
+        st.info("No activities match these filters. Clear a filter to see more records.")
+        return
+
+    metrics = totals(filtered)
+    columns = st.columns(4)
+    columns[0].metric("Recorded activities", len(filtered))
+    for column, (field, label) in zip(columns[1:], COUNT_FIELDS.items()):
+        total, present = metrics[field]
+        column.metric(label, f"{total:,}" if present else "Unknown")
+        column.caption(f"Reported in {present} of {len(filtered)} activities")
+    st.caption("Participant counts may include repeat attendance. Blank and inapplicable counts do not contribute to totals. These records have no independent verification.")
+
+    kinds_data, month_data = breakdowns(filtered)
+    for title, groups, axis in (
+        ("Activities by category", kinds_data, "Activity category"),
+        ("Activities by recorded month", month_data, "Month"),
+    ):
+        st.subheader(title)
+        names, counts = zip(*groups)
+        fig = go.Figure(go.Bar(x=names, y=counts, marker_color="#237456", text=counts))
+        fig.update_layout(height=275, margin=dict(l=8, r=8, t=15, b=18), xaxis_title=axis, yaxis_title="Self-reported activities")
+        fig.update_xaxes(type="category", automargin=True)
+        fig.update_yaxes(rangemode="tozero", dtick=1 if max(counts) < 10 else None)
+        st.plotly_chart(fig, alt=title + ". " + ", ".join(f"{name}: {count}" for name, count in groups))
+
+    st.subheader("Activity by neighborhood")
+    table = []
+    for code, (count, values) in neighborhood_totals(filtered).items():
+        row = {"Neighborhood": labels[code], "NTA": code, "Activities": count}
+        for field, label in COUNT_FIELDS.items():
+            total, present = values[field]
+            row[label] = f"{total:,} ({present}/{count} reported)" if present else "Unknown"
+        table.append(row)
+    st.dataframe(table, hide_index=True)
+    st.download_button("Download filtered summary (CSV)", summary_csv(filtered, labels),
+                       "heatwise-activity-summary.csv", "text/csv", on_click="ignore")

@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from requests import RequestException
 
-from activity_views import show_tracker
+from activity_views import show_impact, show_tracker
 from actions import show_community_action
 from analysis_utils import comparison_notes
 from canopy import CANOPY_LAYER, CANOPY_YEAR, join_canopy, load_canopy
@@ -409,7 +409,7 @@ def main():
 
     view = st.radio(
         "Explore HeatWise",
-        ["Overview", "Neighborhood profiles", "Canopy explorer", "Community Action", "Project Planner", "Activity Tracker", "Reports", "Research methods"],
+        ["Overview", "Neighborhood profiles", "Canopy explorer", "Community Action", "Project Planner", "Activity Tracker", "Community Impact", "Reports", "Research methods"],
         horizontal=True, key="heatwise_view",
     )
     if view == "Overview":
@@ -422,6 +422,8 @@ def main():
         show_planner(available_research_areas(data))
     elif view == "Activity Tracker":
         show_tracker(activity_directory(data))
+    elif view == "Community Impact":
+        show_impact(activity_directory(data))
     elif view == "Reports":
         show_reports(data)
     elif view == "Community Action":
