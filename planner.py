@@ -1,0 +1,128 @@
+"""Editable, session-only community project drafts."""
+import pandas as pd
+import streamlit as st
+
+TEMPLATES = {
+    "Shade assessment": (
+        "Neighborhood shade assessment", "Identify places where people wait or walk in direct sun.",
+        "Residents and people who use the route",
+        "Choose a short walking route.\nRecord shade near crossings, stops and places to rest.\nDiscuss the findings with residents.",
+        "Neighborhood groups, disability advocates, and a school club",
+        "Week 1: Choose a route.\nWeek 2: Observe it.\nWeek 3: Share findings.",
+        "Number of locations assessed; number of participants",
+    ),
+    "Tree stewardship and feasibility": (
+        "Tree stewardship and feasibility study", "Find ways to care for existing trees and learn how planting sites are evaluated.",
+        "Neighbors and local volunteers",
+        "Locate existing tree-care programs.\nObserve tree pits from public paths.\nPrepare site questions for NYC Parks.",
+        "NYC Parks stewardship staff and park conservancies",
+        "Week 1: Find a program.\nWeek 2: Review the route.\nWeek 3: Discuss follow-up.",
+        "Number of tree pits assessed; number of volunteers",
+    ),
+    "Extreme-heat awareness": (
+        "Neighborhood heat awareness campaign", "Help people find current official hot-weather information and cooling options.",
+        "Residents who use the library or community center",
+        "Review NYC Heat guidance.\nCreate a short resource handout.\nAsk a community group to check its clarity.",
+        "Libraries, tenant groups, and local service organizations",
+        "Week 1: Verify sources.\nWeek 2: Draft material.\nWeek 3: Review and share.",
+        "Number of materials distributed; number of residents reached",
+    ),
+    "Environmental education and outreach": (
+        "Neighborhood heat and canopy workshop", "Help participants interpret historical heat vulnerability and canopy data.",
+        "Students and community group members",
+        "Compare two neighborhood profiles.\nDiscuss the difference between HVI and temperature.\nCollect anonymous feedback on the activity.",
+        "Educators, libraries, and youth or community groups",
+        "Week 1: Prepare examples.\nWeek 2: Hold a workshop.\nWeek 3: Summarize feedback.",
+        "Number of participants; number of anonymous feedback responses",
+    ),
+}
+FIELDS = {
+    "title": ("Project title", 120),
+    "objective": ("Project objective", 1200),
+    "audience": ("Intended audience", 600),
+    "activities": ("Proposed activities", 2400),
+    "partners": ("Potential partners", 900),
+    "timeline": ("Proposed timeline", 1200),
+    "metrics": ("Proposed success measures", 1200),
+}
+STATE_KEY = "heatwise_project_draft"
+WIDGET_PREFIX = "_planner_"
+
+
+def new_draft() -> dict:
+    category = next(iter(TEMPLATES))
+    return {"area": None, "category": category, **dict(zip(FIELDS, TEMPLATES[category], strict=True))}
+
+
+def select_template(draft: dict, category: str) -> dict:
+    return {**draft, "category": category, **dict(zip(FIELDS, TEMPLATES[category], strict=True))}
+
+
+def draft_errors(draft: dict, valid_codes) -> list[str]:
+    errors = []
+    if draft.get("area") not in valid_codes:
+        errors.append("Choose a neighborhood.")
+    for field in ("title", "objective"):
+        if not draft[field].strip():
+            errors.append(f"Enter a {FIELDS[field][0].lower()}.")
+    return errors
+
+
+def save_field(field: str):
+    st.session_state[STATE_KEY][field] = st.session_state[WIDGET_PREFIX + field]
+
+
+def update_fields(draft: dict, fields):
+    st.session_state[STATE_KEY] = draft
+    for field in fields:
+        st.session_state[WIDGET_PREFIX + field] = draft[field]
+
+
+def apply_selected_template():
+    draft = st.session_state[STATE_KEY]
+    update_fields(select_template(draft, draft["category"]), FIELDS)
+
+
+def reset_draft():
+    draft = new_draft()
+    update_fields(draft, draft)
+
+
+def show_planner(areas: pd.DataFrame | None):
+    st.header("Community Project Planner")
+    st.write("Choose an area, start with a template, and edit a draft for your school or community group.")
+    st.caption("The draft stays in this browser session. Use group roles and public facts. Leave out names, contact details, and private information.")
+    if areas is None:
+        st.info("The neighborhood directory is unavailable. Your active draft stays in this session.")
+        return
+
+    draft = st.session_state.setdefault(STATE_KEY, new_draft())
+    by_code = areas.set_index("nta_code", drop=False)
+    labels = {row.nta_code: f"{row.neighborhood} ({row.nta_code})" for row in areas.itertuples()}
+    for field, value in draft.items():
+        st.session_state.setdefault(WIDGET_PREFIX + field, value)
+
+    left, right = st.columns(2)
+    code = left.selectbox("Project neighborhood", sorted(labels, key=labels.get),
+                          format_func=labels.__getitem__, index=None, key=WIDGET_PREFIX + "area",
+                          on_change=save_field, args=("area",))
+    right.selectbox("Project category", list(TEMPLATES), index=None, key=WIDGET_PREFIX + "category",
+                    on_change=save_field, args=("category",))
+    st.button("Apply selected template", on_click=apply_selected_template,
+              help="Replaces the editable text fields. Changing the category alone keeps your edits.")
+    if code is not None:
+        area = by_code.loc[code]
+        hvi = "Unavailable" if pd.isna(area.hvi) else f"{int(area.hvi)} of 5"
+        cover = "Unavailable" if pd.isna(area.canopy_pct) else f"{area.canopy_pct:.2f}%"
+        st.subheader("Historical neighborhood observations")
+        st.write(f"{area.borough} · 2020 NTA {code} · 2023 HVI: {hvi} · 2021 tree canopy: {cover}")
+
+    st.subheader("Draft project details")
+    for field, (label, limit) in FIELDS.items():
+        draw = st.text_input if field == "title" else st.text_area
+        draw(label, key=WIDGET_PREFIX + field, max_chars=limit, on_change=save_field, args=(field,))
+
+    with st.expander("Reset options"):
+        st.write("Reset clears the selected area and replaces all edits with the first template.")
+        if st.checkbox("I want to discard my edits", key="_planner_confirm_reset"):
+            st.button("Reset draft", on_click=reset_draft)

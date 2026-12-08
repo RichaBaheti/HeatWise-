@@ -51,3 +51,18 @@ Deliver HeatWise v0.3 locally. Preserve earlier releases, coordination history a
 | HW-018 | Run full verification and tag v0.3 locally only after acceptance. |
 
 Publication, hosted deployment and distribution of the canopy snapshot remain deferred.
+
+## HW-SPRINT-005
+
+Deliver v0.4 locally, preserving all previous tags and workflows.
+
+| Milestone | Acceptance |
+| --- | --- |
+| HW-019 | Session-only planner, four editable templates, verified neighborhood context, and explicit reset. |
+| HW-020 | Official resources, prerequisites, challenges, and measures of proposed activities by project type. |
+| HW-021 | Accessible map selection and profile navigation. Review the Council layer before any integration. |
+| HW-022 | Clearly labeled letter-size draft proposal PDF with reliable multilevel text wrapping and pagination. |
+| HW-023 | Verify keyboard and mobile flows and extend the local volunteer pilot. |
+| HW-024 | Run regression and accessibility checks and tag v0.4 only after local acceptance. |
+
+Publication, external project submissions, and redistribution of the canopy snapshot remain deferred.
