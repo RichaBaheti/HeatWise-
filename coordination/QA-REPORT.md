@@ -79,3 +79,19 @@ One source-year limitation is that the 2021 canopy measure and published 2023 HV
 - The original pilot remains unchanged. The v0.4 extension was dry-run via browser verification. No volunteer responses or project outcomes were collected.
 - No GitHub push, hosted deployment, municipal request or outreach was made. The canopy snapshot remains ignored by Git. Reuse terms and prior commit author-email exposure remain open.
 - Repeated the final prepared export flow twice successfully. Clearing a project category is handled without losing text or generating an invalid proposal. Axe-core 4.10.3 ran on the populated planner and map at 1440 and 390 px with zero automated violations. Some Streamlit/Plotly map ARIA and contrast checks remain inconclusive. Physical-device and screen-reader checks remain pending.
+
+## v0.5 local release verification
+
+On December 8, 2026, the v0.4 baseline passed 68 pytest tests and four Chrome suites. The final candidate ran on Python 3.11.14 using an independently installed pinned environment on macOS. Loopback health returned `ok`, and `python -m pip check` reported no broken requirements. The validated local source files contained 197 scored HVI areas, 262 distinct canopy rows and 262 NTA boundary features. All 197 HVI areas matched canopy by exact NTA code. Canopy-source timeout and local-snapshot behavior were exercised by automated tests. The final Chrome runs used the validated local canopy snapshot.
+
+| Check | Command or procedure | Result |
+| --- | --- | --- |
+| Automated regression | `python -m pytest -q` | 94 passed. Includes record validation and CRUD, malformed/oversized imports, JSON round-trip, filtered CSV, count coverage, planner state, data-source errors, and PDFs. |
+| Overview and uploads | `python tests/browser_smoke.py ../v05-qa/regression/smoke --extended` | Passed search, compare, map, 197 mapped keys, CSV, empty states, mobile navigation, invalid and partial CSV uploads, and the labeled fictional environmental demo. |
+| Environmental views | `python tests/browser_insights.py ../v05-qa/regression/insights` | Passed sourced profiles, canopy scatter and filters, benchmark explanation, resource links, and 390 px navigation. |
+| Research reports | `python tests/browser_research.py ../v05-qa/regression/research` | Passed two one-page PDF downloads and parsing, borough views, and area without HVI. |
+| Project planning | `python tests/browser_planner.py ../v05-qa/regression/planner` | Passed 390 px map selection, keyboard profile-to-planner activation, confirmed reset, desktop draft edits, and a two-page proposal download. |
+| Activities | `python tests/browser_activities.py ../v05-qa` | Passed planner prefill, confirmation, create/edit/delete, valid and malformed JSON restore, CSV values, filters, an isolated 390 px session, and keyboard save. Screenshots contain synthetic internal QA records only. |
+| Accessibility | axe-core 4.10.3, six scans covering the tracker and empty/populated dashboard at 1440 and 390 px | No automated WCAG 2.0/2.1 A or AA rule violations flagged in those scans. Representative screenshots reviewed. |
+
+Browser commands used `HEATWISE_URL=http://127.0.0.1:8784` and installed Chrome. Real volunteer testing, physical mobile devices, screen readers, full keyboard focus order, and manual map contrast checks are pending. GitHub and hosted release verification remain deferred. [Launch readiness and blockers](LAUNCH-READINESS.md)

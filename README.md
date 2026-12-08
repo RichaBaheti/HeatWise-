@@ -1,10 +1,10 @@
-# HeatWise v0.4
+# HeatWise v0.5
 
-HeatWise explores historical heat vulnerability and tree canopy across New York City. Search and filter 197 scored neighborhoods, compare them, explore official boundaries on a map, and download filtered heat records. Use Neighborhood profiles for individual scores, Canopy explorer for the scatterplot and borough summaries, Community Action for sourced ideas, and Reports for printable neighborhood PDFs. Research methods explains the measures and limits. Project Planner turns verified area context into an editable, local community project draft.
+HeatWise explores historical heat vulnerability and tree canopy across New York City. Search and filter 197 scored neighborhoods, compare them, explore official boundaries on a map, and download filtered heat records. Use Neighborhood profiles for individual scores, Canopy explorer for the scatterplot and borough summaries, Community Action for sourced ideas, and Reports for printable neighborhood PDFs. Research methods explains the measures and limits. Project Planner turns verified area context into an editable, local community project draft. Activity Tracker records completed work, and Community Impact summarizes self-reported counts from the active session.
 
 ## Project verification and pilot
 
-HeatWise verified every displayed score against NYC Health’s published indicator and every scored area against City Planning’s boundaries. A volunteer pilot is prepared to test whether people can find and compare neighborhoods, understand what HVI measures, and interpret the map. The [pilot protocol and optional questionnaire](coordination/PILOT.md) include the tasks, data collection plan, and a short research summary. Volunteer feedback is pending.
+HeatWise verified every displayed score against NYC Health’s published indicator and every scored area against City Planning’s boundaries. A volunteer pilot is prepared to test whether people can find and compare neighborhoods, understand what HVI measures, and interpret the map. The [pilot protocol and optional questionnaire](coordination/PILOT.md) include the tasks, data collection plan, and a short research summary. The [v0.5 pilot extension](coordination/PILOT-V05.md) adds the project-to-activity workflow. Volunteer feedback is pending.
 
 ## Run locally
 
@@ -47,6 +47,14 @@ Choose a neighborhood, title and goal, then select **Prepare draft proposal** an
 
 On the HVI map, use the neighborhood picker to outline a visible area and open its profile. The [Council’s separate Heat and Cooling Equity work](https://council.nyc.gov/data/heat/) uses historical Landsat land surface temperature at raster scale. HeatWise keeps that source separate from its NTA-based comparisons. See the [v0.4 local volunteer pilot extension](coordination/PILOT-V04.md).
 
+## Record and review completed activities
+
+In **Project Planner**, select **Start activity from this draft** to fill in the neighborhood and optional project title. You can also open **Activity Tracker** directly. Add a short description of what happened, enter the applicable counts, confirm that the activity took place, and select **Save activity**. The list supports editing and confirmed deletion. Keep participant names and contact information out of free-text fields.
+
+In **Community Impact**, filter your session's self-reported activity counts by activity type, neighborhood, month, or related project. Charts show categories and recorded months. The neighborhood table and filtered CSV show counts and reporting coverage. Enter zero when you know the count is zero. Leave measures blank when unknown or inapplicable. Unknown values stay blank in the CSV. Participant totals may include repeat attendance. These are activity and participation counts without independent verification.
+
+Activity records are held in the current Streamlit session. To keep a copy, use **Back up or restore activities** and download the JSON. You can restore a valid backup up to 1 MiB and 200 records. A confirmed restore replaces the current list. The dashboard CSV is a summary for analysis and cannot restore editable records. See the [local privacy statement and publication checklist](coordination/LAUNCH-READINESS.md) and [v0.5 release notes](coordination/RELEASE-V05.md).
+
 ## Upload a CSV
 
 Use `neighborhood` and integer `hvi` from 1 to 5. Optional columns are `vegetation_pct`, `surface_temp_f`, `latitude`, and `longitude`. Use paired decimal-degree coordinates for the optional pin map. Uploads are limited to 10 MB. Rows with missing names, invalid scores, or duplicate names are skipped, and uploaded scores are labeled separately from official NYC scores.
@@ -72,13 +80,14 @@ python tests/browser_smoke.py /tmp/heatwise-qa --extended
 python tests/browser_insights.py /tmp/heatwise-insights
 python tests/browser_research.py /tmp/heatwise-research
 python tests/browser_planner.py /tmp/heatwise-planner
+python tests/browser_activities.py /tmp/heatwise-activities
 ```
 
 The browser checks use the validated canopy snapshot from `python -m canopy`. Set `HEATWISE_URL` when using a different local port. The test suite reads generated PDFs with pypdf, and a PDF viewer can inspect the downloaded report before printing. See [verification details](coordination/QA-REPORT.md).
 
-## Deploy to Streamlit Community Cloud
+## Publication and hosting
 
-After publication is approved, canopy data terms are reviewed, and the repository is connected to GitHub, create a Community Cloud app from the repository’s `main` branch. Set the entrypoint to `app.py` and select Python 3.11 in Advanced settings. The root `requirements.txt`, `.streamlit/config.toml` and `data/` must be included. The app requires no secrets. After deployment, check the 197-row dashboard, map, filtered CSV download, profile and canopy explorer in the hosted app. [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+v0.5 is a local release. GitHub and hosted deployment are deferred. The launch checklist covers source rights, Git author metadata, privacy and security settings, and hosted acceptance tests. [Launch readiness](coordination/LAUNCH-READINESS.md)
 
 ## License
 

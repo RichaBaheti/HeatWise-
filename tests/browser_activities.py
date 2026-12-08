@@ -64,6 +64,10 @@ with sync_playwright() as engine:
     description.fill("QA ONLY. Checked two example locations.")
     desk.get_by_role("textbox", name="Reported participants").fill("0")
     desk.get_by_role("textbox", name="Locations assessed").fill("2")
+    desk.get_by_role("heading", name="Activity Tracker", exact=True).evaluate(
+        "heading => heading.scrollIntoView({block: 'start'})"
+    )
+    desk.screenshot(path=DEST / "heatwise-v05-tracker-qa.png")
     desk.get_by_role("button", name="Save activity").click()
     expect(desk.get_by_text("Confirm that this activity took place.", exact=True)).to_be_visible()
     confirm(desk, "I confirm this activity took place")
@@ -146,6 +150,9 @@ with sync_playwright() as engine:
     assert phone.get_by_test_id("stRadio").filter(has_text="Explore HeatWise").evaluate(
         "nav => [...nav.querySelectorAll('label')].every(label => label.getBoundingClientRect().right <= innerWidth)"
     )
-    phone.screenshot(path=DEST / "heatwise-v05-impact-mobile-qa.png", full_page=True)
+    phone.get_by_text("Recorded activities", exact=True).evaluate(
+        "label => label.scrollIntoView({block: 'center'})"
+    )
+    phone.screenshot(path=DEST / "heatwise-v05-impact-mobile-qa.png")
     print("Mobile isolated session, keyboard save, unknown metrics and page width passed.", flush=True)
     browser.close()
