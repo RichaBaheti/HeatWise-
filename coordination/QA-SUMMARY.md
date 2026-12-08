@@ -34,3 +34,5 @@
 - HW-014 — `7c0ad12a513fb557fd4b89996e32bf80d8d347e5`. v0.2 had 45 passing tests and a passing browser baseline. With reports, 49 tests passed. Chrome downloaded and parsed two one-page PDFs, including a canopy-only area. The representative Astoria page was rendered with macOS sips and visually checked.
 
 - HW-015 — `42ba4696f971f34d23427e1d7459aafb5d54da10`. 54 pytest tests passed. Chrome at 390 px verified a flagged area, missing HVI context, the cooling resource link, and no horizontal page overflow. Official NYC source links were checked.
+
+- HW-016 — `d7749c7ab3b78ffb8ccd75981935e15aca469793`. 57 pytest tests passed. Tests cover ordered HVI categories, percentage points, ties, missing measures, group medians, and included and excluded counts.
