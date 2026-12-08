@@ -1,102 +1,61 @@
-# 🌳 HeatWise — Neighborhood Heat Vulnerability Explorer
+# HeatWise v0.1
 
-An interactive, open-source environmental data app for exploring **neighborhood heat vulnerability** and informing community discussions about shade, greenery, and heat resilience.
-
-**Status:** Functional MVP. A dated NYC Health Department snapshot is bundled; a clearly labeled fictional demo is available offline. This is a research/education tool, not a heat forecast.
+HeatWise explores the NYC Health Department’s Heat Vulnerability Index (HVI) by neighborhood. Search and filter 197 scored neighborhoods, compare scores and environmental characteristics, explore official boundaries on an interactive map, and download filtered rows as CSV.
 
 ## Run locally
 
-1. Install [Python 3.11](https://www.python.org/downloads/).
-2. Open a terminal in this project folder.
-3. Create and activate a virtual environment:
-
-   ```bash
-   python -m venv .venv
-   # macOS / Linux
-   source .venv/bin/activate
-   # Windows PowerShell: .venv\Scripts\Activate.ps1
-   ```
-4. Install requirements and launch:
-
-   ```bash
-   pip install -r requirements.txt
-   streamlit run app.py
-   ```
-
-A browser window will open at `http://localhost:8501`.
-
-## What it does
-
-- Loads a historical snapshot of the **NYC Heat Vulnerability Index** from the NYC Health Department.
-- Filters and searches neighborhood scores (1–5).
-- Compares neighborhoods in interactive charts.
-- Downloads filtered results as CSV.
-- Accepts user CSV files (`neighborhood`, `hvi`, optionally `vegetation_pct`, `surface_temp_f`, `latitude`, `longitude`).
-- Shows a location map **only** when real/source-provided coordinates are available; it never geocodes or invents coordinates.
-- Provides an explicitly fictional offline demo for testing.
-
-## Data
-
-**Official source:** [NYC Health Department Heat Vulnerability Explorer](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-features/hvi/). See [data provenance](data/README.md) for observation dates and reproducibility details.
-
-**Definition:** HVI 1 = lowest relative heat vulnerability; HVI 5 = highest. Higher HVI is not a forecast or a measured Fahrenheit value. Different input variables are part of the original published index; HeatWise does **not** calculate a new risk score. Read [NYC's interactive HVI explanation](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-features/hvi/).
-
-### CSV format
-
-```csv
-neighborhood,hvi,vegetation_pct,surface_temp_f,latitude,longitude
-Example North,5,9,105,40.82,-73.93
-Example South,1,47,91,40.68,-73.99
-```
-
-**These example values are fabricated, not research findings.** For real analyses, cite the provenance, year, definition, coordinate representation, and uncertainty of every field.
-
-### Known limitations
-
-- HVI is an ordinal, relative measure. Do not treat a one-point difference as a fixed change in temperature or risk.
-- Source factors reflect different years and may not describe current street-level conditions.
-- NYC heat vulnerability is not automatically generalizable to New Jersey or other cities.
-- Uploaded coordinates produce point markers, not geospatial neighborhood polygon boundaries.
-- Tree canopy and vegetation are different measures. If the source reports vegetation cover, do not label it tree canopy.
-- HVI includes social vulnerability: avoid presenting neighborhood rankings as value judgments about residents.
-- There is no experimentally validated tree-planting or temperature-reduction prediction in this MVP.
-
-## Run tests
+Use Python 3.11. From the repository root:
 
 ```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+On Windows, create the environment with `py -3.11 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Streamlit prints the local app URL.
+
+## Data and interpretation
+
+The default view uses the NYC Health Department’s published 2023 HVI and the Department of City Planning’s 2020 Neighborhood Tabulation Area (NTA) boundaries. The datasets are bundled and work without a runtime data API. View [source URLs, retrieval date, input years, join method and checksums](data/README.md).
+
+- **HVI is ordinal.** A score of 1 is the lowest relative vulnerability group and 5 is the highest. A one-level increase has no fixed meaning in degrees, probability, or individual risk.
+- **The data is historical.** Atmospheric conditions, neighborhood characteristics, and resources change. The displayed surface temperature comes from a satellite observation on August 27, 2020. It describes ground surface conditions.
+- **Boundaries are statistical.** NTAs approximate neighborhoods, and a neighborhood-level score can obscure significant variation within it. The map displays scores for the selected NTAs. Areas without a published or matching score are left uncolored.
+- **Inputs overlap with the score.** Vegetation is one of the index inputs. A comparison involving vegetation cannot establish a causal effect.
+
+Use these results to frame questions and discuss priorities with residents. For research, cite the NYC Health Department and the underlying input dates. See the [HVI Explorer](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-features/hvi/) and [City Planning geography catalog](https://data.cityofnewyork.us/d/9nt8-h7nd).
+
+## Upload a CSV
+
+Use `neighborhood` and integer `hvi` from 1 to 5. Optional columns are `vegetation_pct`, `surface_temp_f`, `latitude`, and `longitude`. Use paired decimal-degree coordinates for the optional pin map. Uploads are limited to 10 MB. Rows with missing names, invalid scores, or duplicate names are skipped, and uploaded scores are labeled separately from official NYC scores.
+
+The Fictional demo option provides example names and scores for trying the interface. Filtered exports record the selected data source and, for official data, the snapshot download date.
+
+## Verify locally
+
+```bash
+python -m pip check
 python -m pytest -q
 ```
 
-## Deploy free with Streamlit Community Cloud
-
-1. Push this folder to a **public GitHub repository**.
-2. Go to https://share.streamlit.io/ and choose **Create app**.
-3. Select your repository, branch `main`, entrypoint `app.py`.
-4. Deploy and add your deployment URL to this README.
-
-## GitHub upload
-
-From this folder:
+For browser checks, install Playwright in the test environment and use Google Chrome. In one terminal run the app, then run the smoke checks in another:
 
 ```bash
-git init
-git add .
-git commit -m "Build HeatWise neighborhood heat explorer MVP"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/heatwise.git
-git push -u origin main
+python -m streamlit run app.py --server.headless true --server.address 127.0.0.1 --server.port 8766
 ```
 
-Create the empty `heatwise` repository on GitHub before running the final three commands. If GitHub prompts for authorization, use the supported Git credential flow rather than putting passwords into code.
+```bash
+python -m pip install playwright==1.65.3
+python tests/browser_smoke.py /tmp/heatwise-qa --extended
+```
 
-## Next 15 days
+See [verification details](coordination/QA-REPORT.md).
 
-- Days 1–3: Verify official source fields and document provenance; test real API connectivity.
-- Days 4–6: Add actual NYC NTA geographic boundaries with accurate join keys.
-- Days 7–9: Improve comparison views, accessibility, and mobile layout.
-- Days 10–12: Interview students/residents about usefulness, and run a small feedback survey.
-- Days 13–15: Fix discovered issues, deploy publicly, publish screenshots and write a **truthful** impact report.
+## Deploy to Streamlit Community Cloud
+
+After publication is approved and the repository is connected to GitHub, create a Community Cloud app from the repository’s `main` branch. Set the entrypoint to `app.py` and select Python 3.11 in Advanced settings. The root `requirements.txt`, `.streamlit/config.toml` and `data/` must be included. The app requires no secrets. After deployment, check the 197-row dashboard, map, and a filtered CSV download in the hosted app. [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
 ## License
 
-MIT (see `LICENSE`). The MIT code license does not override any attribution or usage conditions attached to third-party data.
+The application code is [MIT licensed](LICENSE). Source data retains its publisher attribution.

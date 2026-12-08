@@ -40,21 +40,24 @@ def show_table(data):
 
 
 def show_overview(data, mode):
-    st.subheader("How scores are distributed")
+    st.header("How scores are distributed")
     counts = data.hvi.value_counts().reindex(HVI_LEVELS, fill_value=0)
     chart = go.Figure(go.Bar(
         x=list(HVI_LEVELS), y=counts.tolist(), marker_color=HVI_COLORS,
         text=counts.tolist(), textposition="outside",
         hovertemplate="HVI %{x} · %{y} neighborhoods<extra></extra>",
     ))
-    chart.update_layout(xaxis_title="HVI score", yaxis_title="Neighborhoods", height=310)
+    chart.update_layout(
+        xaxis_title="HVI score", yaxis_title="Neighborhoods", height=275,
+        margin=dict(l=16, r=16, t=18, b=45),
+    )
     chart.update_xaxes(tickmode="array", tickvals=list(HVI_LEVELS))
     chart.update_yaxes(range=[0, max(counts) * 1.25 + 0.5], rangemode="tozero")
     summary = ", ".join(f"HVI {score}: {count}" for score, count in counts.items())
     st.plotly_chart(chart, alt=f"Neighborhood counts by HVI score. {summary}.")
     st.caption(summary)
 
-    st.subheader("Filtered neighborhood data")
+    st.header("Filtered neighborhood data")
     show_table(data)
     export = data.copy()
     if mode == UPLOAD:
@@ -71,7 +74,7 @@ def show_overview(data, mode):
 
 
 def show_comparison(data):
-    st.subheader("Compare neighborhoods")
+    st.header("Compare neighborhoods")
     key = "nta_code" if "nta_code" in data else "neighborhood"
     labels = data.set_index(key).neighborhood.to_dict()
     if key == "nta_code":
@@ -110,7 +113,7 @@ def show_comparison(data):
 
 
 def show_map(data, mode):
-    st.subheader("Neighborhood map")
+    st.header("Neighborhood map")
     if mode == OFFICIAL:
         try:
             geojson = official_boundaries()
@@ -143,7 +146,7 @@ def show_map(data, mode):
             map=dict(style="white-bg", center=dict(lat=40.708, lon=-73.974), zoom=8.55),
             height=480, margin=dict(l=4, r=4, t=4, b=4),
         )
-        st.caption("2020 Neighborhood Tabulation Areas. HVI 1 is lowest and HVI 5 is highest. Hover or pan to explore.")
+        st.caption("2020 Neighborhood Tabulation Areas. HVI 1 is lowest and HVI 5 is highest. Hover for scores and pan to explore.")
         st.plotly_chart(
             fig, config={"scrollZoom": False},
             alt="NYC neighborhood areas colored by HVI. All map values are available in the table below.",
@@ -163,11 +166,11 @@ def show_map(data, mode):
 
 
 def show_methods():
-    st.subheader("How to interpret HVI")
+    st.header("How to interpret HVI")
     st.write("HVI groups neighborhood vulnerability into five ordered levels. A gap of one level has no fixed meaning in degrees or change in risk. Scores reflect area-level patterns and should not be used to infer individual risk.")
-    st.write("NYC’s published index combines environmental and social factors including surface temperature, vegetation, income, home air conditioning, and racial inequities in access to heat-protective resources.")
+    st.write("NYC’s published index combines environmental and social factors including surface temperature, vegetation, income, home air conditioning, and the share of residents who are non-Hispanic Black, a measure that reflects structural inequities in access to heat-protective resources.")
     st.write("Displayed surface temperature, where provided, refers to the ground surface. The official satellite observation is from August 27, 2020.")
-    st.subheader("Using the findings")
+    st.header("Using the findings")
     st.write("Discuss local priorities with residents and community groups. Explore shade, cooling spaces, and drinking water access, and measure any changes after an intervention.")
     st.markdown(f"[NYC Health Department methodology and data]({DATASET_PAGE})")
     st.markdown("[NYC City Planning neighborhood boundary catalog](https://data.cityofnewyork.us/d/9nt8-h7nd)")
@@ -231,7 +234,7 @@ def main():
         st.warning("Fictional demo with example scores. Do not use these values as research findings.")
         data = demo_data()
 
-    st.subheader("Filter neighborhoods")
+    st.header("Filter neighborhoods")
     first, second = st.columns(2)
     query = first.text_input("Search neighborhood or NTA code" if mode == OFFICIAL else "Search neighborhood")
     levels = second.multiselect("HVI levels", HVI_LEVELS, default=HVI_LEVELS, key="hvi_levels")

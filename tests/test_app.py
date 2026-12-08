@@ -21,3 +21,26 @@ def test_missing_snapshot_allows_switching_to_demo():
         app.radio[0].set_value("Fictional demo").run()
     assert app.metric[0].value == "6"
     assert not app.exception
+
+
+def test_search_no_results_and_reset():
+    app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    app.text_input[0].set_value("BX0101").run()
+    assert [metric.value for metric in app.metric] == ["1", "5 / 5", "1"]
+    app.text_input[0].set_value("[").run()
+    assert "No neighborhoods match" in app.info[0].value
+    app.text_input[0].set_value("").run()
+    assert app.metric[0].value == "197"
+    assert not app.exception
+
+
+def test_borough_and_hvi_filters_can_be_combined():
+    app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    app.multiselect[1].set_value(["Bronx"]).run()
+    assert app.metric[0].value == "37"
+    app.multiselect[0].set_value([5]).run()
+    assert int(app.metric[0].value) == int(app.metric[2].value)
+    assert app.metric[1].value == "5 / 5"
+    app.multiselect[0].set_value([]).run()
+    assert "No neighborhoods match" in app.info[0].value
+    assert not app.exception
