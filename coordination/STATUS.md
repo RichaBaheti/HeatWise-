@@ -48,4 +48,8 @@
 - HW-023 complete: Profile-to-plan and community-to-plan transitions, mobile form improvements, and pilot extension (`5407ceafd6164ac2bc114536a33a5ea1b7405579`). 68 tests passed. Chrome at 390 px verified keyboard activation, preselected context, no horizontal overflow, and confirmed reset. Desktop verified edits surviving navigation and the proposal HTTP response, filename and contents. Stable PDF bytes prevent stale media links across reruns.
 
 - HW-024 complete: Local v0.4 verification and release documentation (`c78d078059912b48b9c883a05e3c083b22bb68ce`). 68 pytest tests passed. Startup and dependency checks passed. The three existing Chrome suites passed, and the final planner browser flow passed twice after adding an explicit prepare step. Reviewed the two-page proposal and desktop/mobile screenshots. Four axe scans reported no automated violations, with manual map checks pending.
-- Next: Run the prepared volunteer pilot with 3–5 people and prioritize observed usability issues. Resolve commit-email and canopy reuse matters before any separately authorized publication.
+
+## HW-SPRINT-006
+
+- HW-025 complete: Session-only activity records, CRUD, and validated JSON restore (`ef6319992c2e8cb629a957ea4f88d2f1d42ec210`). The v0.4 baseline passed 68 tests and four Chrome suites. The tracker build passed 90 pytest tests, including confirmation, CRUD, round-trip, size, malformed JSON, missing counts and provenance.
+- Next: HW-026 self-reported impact dashboard.
