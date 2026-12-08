@@ -1,15 +1,15 @@
 # Engineering status
 
-- Last completed sprint: HW-SPRINT-005. HW-007 and HW-008 were accepted as locally engineering-complete.
-- Local release: v0.4. v0.3 remains tagged at `deec206e822cda452926906cfb98cdbc155e52c5`. v0.2 remains tagged at `e8aa2064e2139d726ac53ccb933933958d803913`.
+- Last completed sprint: HW-SPRINT-006. HW-007 and HW-008 were accepted as locally engineering-complete.
+- Local release: v0.5. v0.4 remains tagged at `ca46d392141208321030cecc689947168684a0c8`. v0.3 remains tagged at `deec206e822cda452926906cfb98cdbc155e52c5`. v0.2 remains tagged at `e8aa2064e2139d726ac53ccb933933958d803913`.
 - Earlier release: v0.1 preserved at `dbe4f19e45b5af54ed31fd1eca66ea883b984d3a`
 - HW-005: Local preflight complete. GitHub access and publication deferred.
-- HW-006: Hosted deployment and acceptance checks deferred.
+- HW-006: Hosted deployment and acceptance checks deferred. HW-029 recorded source reuse, Git email and Community Cloud configuration blockers.
 - HW-007 complete: `a5280b8c244016df83b1fa2e274626334f2c016c`. Verified all NYC scores and boundaries, improved chart/map interpretation and accessibility, and fixed uploaded comparisons.
 - Verification: 19 pytest cases, extended desktop and mobile Chrome smoke tests, and six axe scans with zero automatic violations. Manual accessibility checks remain.
 - HW-008 complete: `a782f8fc98cf794ea7459d9fe0b60886071bc989`. Pilot kit and research summary prepared. Volunteer observations have yet to be collected.
 - Pilot readiness verified on 2026-12-08. A fresh local Chrome session with external HTTP requests blocked passed the Astoria search and comparison, official map and score table, and CSV download. The kit uses plain-language prompts, a same-Mac workflow and private de-identified notes.
-- Pilot status: ready to begin. Volunteer sessions and findings are pending.
+- Pilot status: the v0.5 local protocol covers the full exploration-to-reporting flow. Real volunteer sessions and findings are pending.
 
 ## HW-SPRINT-003
 
@@ -60,4 +60,6 @@
 - HW-028 complete: Plain-language pilot protocol, clearer activity selection and navigation, and verified desktop and mobile workflows (`a87a81e8aaf80047ef685b2e73d7311b20841664`). 94 pytest tests passed. Chrome verified draft prefill, explicit create, edit, delete, JSON export and invalid/valid restore, filtered CSV, known zero versus unknown, isolated sessions, and keyboard save at 390 px. Six axe scans of the tracker and empty/populated dashboard at 1440 and 390 px found zero WCAG A/AA rule violations. Real volunteer sessions, manual screen-reader review, and physical-device testing are pending.
 
 - HW-029 complete: Local privacy and attribution statement, release checklists, and documented publication blockers (`4628f89a9db17f7128faf15b6717b844a54c1961`). Reviewed 206 history blobs with targeted private-key and token patterns. No matches were found. One work email identity and zero remotes were found. Verified ignore rules for local canopy and generated exports. Python 3.11.14, pip check and the local health endpoint passed. Warm local Streamlit RSS measured 176,320 KiB. Exact source reuse, hosting safeguards, work email, and authorization remain publication blockers.
-- Next: HW-030 final local QA and tag. GitHub and hosted deployment remain pending.
+
+- HW-030 complete: Local v0.5 regression, evidence, user documentation and release notes (`2e439c8ec2df232c819ceb3243bef73ffb1fcf02`). 94 pytest tests and all five Chrome suites passed, including extended uploads and the full activity workflow. Six targeted axe scans found no automated violations. Confirmed local startup, pinned dependency consistency, 197 HVI scores joined to the 262-area canopy roster, and reviewed desktop/mobile screenshots. Actual volunteer and hosted testing are pending.
+- Next: Run the first local volunteer session. HW-005 and HW-006 remain deferred until rights, Git privacy, hosting safeguards, and publication authorization are resolved.
