@@ -7,4 +7,4 @@ __pycache__/
 
 # NYC Parks local source snapshot (see data/README.md).
 data/nyc-canopy-2021.local.csv
-data/nyc-canopy-2021.local.tmp
+data/.canopy-*/

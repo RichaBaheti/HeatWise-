@@ -31,6 +31,7 @@ def test_percentages_handle_zero_missing_and_rounded_area():
     ("BX0101", True, 100, 5),
     ("BX0101", 30, 100, 5),
     ("BX0101", 50, 100, 105),
+    ("BX0101", 50, 0, 0),
     ("BX0101", 50, 100, float("inf")),
 ])
 def test_invalid_pct_area_or_code(record):

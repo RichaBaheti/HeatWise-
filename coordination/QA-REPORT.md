@@ -41,3 +41,19 @@ The planned Astoria pilot tasks were dry-run using the bundled snapshot. Four re
 - `python -m pytest -q`: 19 passed. New regressions cover historical date labels, boolean score rejection and vegetation values in uploaded CSVs.
 - `python tests/browser_smoke.py ../heatwise-sprint-002-screens --extended`: passed on Chrome at 1440 and 390 px, including effective caption contrast, keyboard tab activation, mapped scores and attribution, official CSV provenance, and uploaded comparisons. Reviewed the desktop map and mobile overview screenshots.
 - Ran axe-core 4.10.3 using WCAG 2.0/2.1 A and AA rule tags on Overview, Map and Methods at both widths. The first scan reported caption contrast failures caused by Streamlit’s default opacity. The rerun reported zero automatic violations across the six views. Widget ARIA and chart/tab contrast checks still need manual review. Screen-reader and physical-device testing remain pending.
+
+## HW-SPRINT-003 release verification
+
+Local verification on 2026-12-08, macOS with Python 3.11 and Google Chrome via Playwright.
+
+| Check | Result |
+| --- | --- |
+| `python -m canopy` | Unauthenticated attribute download succeeded and produced 262 validated records. Snapshot SHA-256: `a36590e95e440041e7a4de081fc40410afda3f0ddbaa3b662b1e99f5d09c78aa`. The file and download staging directory are ignored by Git. |
+| Exact geography and coverage check | All 262 canopy NTA IDs equal the set of 262 official boundary IDs. All 197 HVI records have valid canopy, and 65 canopy-only areas are excluded from the paired charts. Verified Astoria (Central) at 13.69% and Kingsbridge-Marble Hill at 20.14%. |
+| `python -m pip check` and `python -m pytest -q` | No broken requirements. 45 tests passed, including source schema, identifier joins, malformed/duplicate values, area/percentage checks, missing coverage, genuine zero values, empty filters, failed requests and stable benchmark. |
+| `python tests/browser_smoke.py ../heatwise-v02-regression --extended` | Existing dashboard, keyboard tab activation, filters, comparison, official map, CSV, upload validation, upload map and demo passed on localhost. |
+| `python tests/browser_insights.py ../heatwise-v02-screens` | Checked actual profile values, 19.67% benchmark, dated satellite measurement, 197 points and 48 highlighted, tooltip, table, combined Queens/HVI filters, filter recovery and community links. Desktop used a local snapshot with external browser requests intercepted. At 390 px, checked navigation, a populated profile, the scatterplot, and no page-width overflow. |
+| Visual inspection | Inspected desktop profile and scatterplot and the 390 px mobile explorer screenshots. |
+| `git diff --check` | Passed. |
+
+One source-year limitation is that the 2021 canopy measure and published 2023 HVI use different observation periods. The median is unweighted over matched, scored NTAs. NYC Parks’ item references NYC.gov terms and provides no separate permissive license. The canopy snapshot is kept local for this release. GitHub and hosted deployment remain deferred. Physical devices, other browser engines, and screen-reader behavior remain unverified for the new views.

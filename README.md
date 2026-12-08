@@ -1,6 +1,6 @@
-# HeatWise v0.1
+# HeatWise v0.2
 
-HeatWise explores the NYC Health Department’s Heat Vulnerability Index (HVI) by neighborhood. Search and filter 197 scored neighborhoods, compare scores and environmental characteristics, explore official boundaries on an interactive map, and download filtered rows as CSV.
+HeatWise explores historical heat vulnerability and tree canopy across New York City. Search and filter 197 scored neighborhoods, compare them, explore official boundaries on a map, and download filtered heat records. Open Neighborhood profiles for individual scores and source measurements, Canopy explorer for the filtered scatterplot, and Community resources for NYC guidance and examples.
 
 ## Project verification and pilot
 
@@ -14,19 +14,22 @@ Use Python 3.11. From the repository root:
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m streamlit run app.py
+python -m canopy
+python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-On Windows, create the environment with `py -3.11 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Streamlit prints the local app URL.
+On Windows, create the environment with `py -3.11 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Streamlit prints the local app URL. The canopy download is optional and keeps a validated local copy for offline use. Without it, canopy views request the public NYC Parks service. If that service or a local snapshot fails, the Heat dashboard and historical HVI remain usable.
 
 ## Data and interpretation
 
-The default view uses the NYC Health Department’s published 2023 HVI and the Department of City Planning’s 2020 Neighborhood Tabulation Area (NTA) boundaries. The datasets are bundled and work without a runtime data API. View [source URLs, retrieval date, input years, join method and checksums](data/README.md).
+The default view uses the NYC Health Department’s published 2023 HVI and the Department of City Planning’s 2020 Neighborhood Tabulation Area (NTA) boundaries. The HVI scores and boundaries are bundled. NYC Parks supplies 2021 tree canopy coverage from its 2017–2021 LiDAR analysis. HeatWise pairs the layers by the exact 2020 NTA code, with verified canopy available for all 197 HVI-scored areas when checked. View [source URLs, retrieval date, input years, join method and checksums](data/README.md).
 
 - **HVI is ordinal.** A score of 1 is the lowest relative vulnerability group and 5 is the highest. A one-level increase has no fixed meaning in degrees, probability, or individual risk.
 - **The data is historical.** Atmospheric conditions, neighborhood characteristics, and resources change. The displayed surface temperature comes from a satellite observation on August 27, 2020. It describes ground surface conditions.
 - **Boundaries are statistical.** NTAs approximate neighborhoods, and a neighborhood-level score can obscure significant variation within it. The map displays scores for the selected NTAs. Areas without a published or matching score are left uncolored.
-- **Inputs overlap with the score.** Vegetation is one of the index inputs. A comparison involving vegetation cannot establish a causal effect.
+- **Tree canopy has its own definition.** Canopy is the share of land under tree crowns. NYC’s HVI uses a separate vegetation measure from 2017 that includes trees, shrubs and grass.
+- **The benchmark is an unweighted neighborhood median.** It includes scored areas with a canopy value. Each area counts once. The optional highlight identifies HVI 4–5 and canopy strictly below that median, independent of filters. On the verified snapshot the median is 19.67%.
+- **The comparison is descriptive.** These historical sources represent different periods. The scatterplot cannot establish cause, show which sites can accommodate trees, or estimate temperature changes from planting.
 
 Use these results to frame questions and discuss priorities with residents. For research, cite the NYC Health Department and the underlying input dates. See the [HVI Explorer](https://a816-dohbesp.nyc.gov/IndicatorPublic/data-features/hvi/) and [City Planning geography catalog](https://data.cityofnewyork.us/d/9nt8-h7nd).
 
@@ -52,14 +55,15 @@ python -m streamlit run app.py --server.headless true --server.address 127.0.0.1
 ```bash
 python -m pip install playwright==1.65.3
 python tests/browser_smoke.py /tmp/heatwise-qa --extended
+python tests/browser_insights.py /tmp/heatwise-insights
 ```
 
-See [verification details](coordination/QA-REPORT.md).
+The v0.2 browser check uses the validated canopy snapshot from `python -m canopy`. See [verification details](coordination/QA-REPORT.md).
 
 ## Deploy to Streamlit Community Cloud
 
-After publication is approved and the repository is connected to GitHub, create a Community Cloud app from the repository’s `main` branch. Set the entrypoint to `app.py` and select Python 3.11 in Advanced settings. The root `requirements.txt`, `.streamlit/config.toml` and `data/` must be included. The app requires no secrets. After deployment, check the 197-row dashboard, map, and a filtered CSV download in the hosted app. [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+After publication is approved, canopy data terms are reviewed, and the repository is connected to GitHub, create a Community Cloud app from the repository’s `main` branch. Set the entrypoint to `app.py` and select Python 3.11 in Advanced settings. The root `requirements.txt`, `.streamlit/config.toml` and `data/` must be included. The app requires no secrets. After deployment, check the 197-row dashboard, map, filtered CSV download, profile and canopy explorer in the hosted app. [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
 ## License
 
-The application code is [MIT licensed](LICENSE). Source data retains its publisher attribution.
+The application code is [MIT licensed](LICENSE). See the [source data terms and attribution](data/README.md#tree-canopy) for the NYC Parks layer.

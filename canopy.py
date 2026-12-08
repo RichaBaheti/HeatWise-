@@ -1,5 +1,6 @@
 """Validate NYC Parks' 2021 tree canopy coverage and join it by 2020 NTA code."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pandas as pd
 import requests
@@ -30,6 +31,8 @@ def prepare_canopy(raw: pd.DataFrame) -> pd.DataFrame:
         data[field] = numbers.astype("float64")
     if (data.Can_Current_Acres > data.NTA_Acres).any():
         raise ValueError("The reported canopy acres exceed the neighborhood land area.")
+    if (data.NTA_Acres.eq(0) & data.CanCov.gt(0)).any():
+        raise ValueError("Positive canopy coverage requires a positive land area.")
     measured = data.dropna()
     measured = measured[measured.NTA_Acres.gt(0)]
     area_pct = 100 * measured.Can_Current_Acres / measured.NTA_Acres
@@ -78,7 +81,8 @@ def join_canopy(hvi: pd.DataFrame, canopy: pd.DataFrame, boundaries: dict) -> pd
 
 if __name__ == "__main__":
     data = fetch_canopy()
-    temporary = CANOPY_SNAPSHOT.with_suffix(".tmp")
-    data.to_csv(temporary, index=False)
-    temporary.replace(CANOPY_SNAPSHOT)
+    with TemporaryDirectory(dir=CANOPY_SNAPSHOT.parent, prefix=".canopy-") as scratch:
+        temporary = Path(scratch) / CANOPY_SNAPSHOT.name
+        data.to_csv(temporary, index=False)
+        temporary.replace(CANOPY_SNAPSHOT)
     print(f"Saved {len(data)} validated NYC Parks records to {CANOPY_SNAPSHOT.name}.")

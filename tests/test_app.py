@@ -60,3 +60,46 @@ def test_official_navigation_keeps_community_available_after_no_heat_results():
     app.radio(key="heatwise_view").set_value("Community resources").run()
     assert "Community resources" in [heading.value for heading in app.header]
     assert not app.exception
+
+
+def test_profile_still_shows_hvi_after_canopy_request_times_out():
+    from requests import Timeout
+
+    st.cache_data.clear()
+    with patch("canopy.load_canopy", side_effect=Timeout):
+        app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+        app.radio(key="heatwise_view").set_value("Neighborhood profiles").run()
+        app.selectbox[0].set_value("QN0103").run()
+    assert [item.value for item in app.metric] == ["2 of 5", "Unavailable"]
+    assert any("NYC Parks canopy data is unavailable" in item.value for item in app.info)
+    assert not app.exception
+
+
+def test_explorer_distinguishes_missing_canopy_from_empty_filters():
+    import pandas as pd
+
+    from canopy import SOURCE_FIELDS
+
+    st.cache_data.clear()
+    only_bronx = pd.DataFrame([("BX0101", 10, 100, 10)], columns=SOURCE_FIELDS)
+    with patch("canopy.load_canopy", return_value=only_bronx):
+        app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+        app.radio(key="heatwise_view").set_value("Canopy explorer").run()
+        app.multiselect[0].set_value(["Queens"]).run()
+        assert any("no verified canopy percentages" in item.value for item in app.info)
+        app.multiselect[1].set_value([]).run()
+    assert any("No neighborhoods match" in item.value for item in app.info)
+    assert not app.exception
+
+
+def test_canopy_explorer_handles_a_failed_request_without_affecting_dashboard():
+    from requests import ConnectionError
+
+    st.cache_data.clear()
+    with patch("canopy.load_canopy", side_effect=ConnectionError):
+        app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+        app.radio(key="heatwise_view").set_value("Canopy explorer").run()
+        assert any("NYC Parks canopy data is unavailable" in item.value for item in app.info)
+        app.radio(key="heatwise_view").set_value("Heat dashboard").run()
+    assert app.metric[0].value == "197"
+    assert not app.exception
