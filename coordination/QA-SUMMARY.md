@@ -28,3 +28,7 @@
 - HW-012 — `175a1f5927e7497ead2b72be20c124ea7253ada0`. 41 pytest tests passed. Navigation can reach the community view even after an empty dashboard search. Retained the existing heat dashboard, upload, demo, Compare, Map, Methods and export.
 
 - HW-013 — `bea0fe8afb882b53939bc3aa925610dcee7d92b8`. 45 pytest cases passed; pip check reported no broken requirements. The legacy and new Chrome suites passed, including 390 px viewport checks, tooltip, exact profile values and CSV regression. The live canopy query returned 262 validated rows. Inspected desktop and mobile screenshots.
+
+## HW-SPRINT-004
+
+- HW-014 — `7c0ad12a513fb557fd4b89996e32bf80d8d347e5`. v0.2 had 45 passing tests and a passing browser baseline. With reports, 49 tests passed. Chrome downloaded and parsed two one-page PDFs, including a canopy-only area. The representative Astoria page was rendered with macOS sips and visually checked.
