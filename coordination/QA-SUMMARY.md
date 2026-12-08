@@ -12,3 +12,5 @@
 
 - HW-005 — Local preflight complete. Verified a clean initial checkout and the unchanged v0.1 tag at `dbe4f19e45b5af54ed31fd1eca66ea883b984d3a`. A filename and size review and pattern scan of 44 reachable Git blobs found no credential-pattern matches or tracked local artifacts. Git author/committer metadata contains a work email. There is no remote, and GitHub CLI reports an invalid credential. The user deferred publication.
 - HW-006 — Deferred with HW-005. Hosted startup, interactions and desktop/mobile checks have yet to be performed.
+
+- HW-007 — `a5280b8c244016df83b1fa2e274626334f2c016c`. All 197 unique NTA scores matched NYC Health indicator 2411 and all have official boundaries. Clarified the map, dates and attribution. Fixed uploaded comparisons, vegetation parsing, boolean score coercion and caption contrast. `python -m pytest -q`: 19 passed. Extended local Chrome smoke passed. Axe reported zero automatic violations across six views after fixes, with manual accessibility checks still pending.
