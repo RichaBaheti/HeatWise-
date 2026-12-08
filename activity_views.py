@@ -17,6 +17,10 @@ NOTICE_KEY = "heatwise_activity_notice"
 PREFILL_KEY = "heatwise_activity_prefill"
 
 
+def go_to_activity_view(view):
+    st.session_state["heatwise_view"] = view
+
+
 def session_records():
     return st.session_state.setdefault(RECORDS_KEY, [])
 
@@ -84,6 +88,7 @@ def show_tracker(areas: pd.DataFrame | None):
     st.header("Activity Tracker")
     st.write("Record community activities that took place. Draft plans and targets stay in Project Planner.")
     st.caption("Records are self-reported and stored only in this session. Leave out names, contact details, and private information. Download JSON to keep a copy.")
+    st.button("Open Community Impact", on_click=go_to_activity_view, args=("Community Impact",))
     if areas is None:
         st.info("The neighborhood directory is unavailable. Your current records stay in the session.")
         return
@@ -100,9 +105,13 @@ def show_tracker(areas: pd.DataFrame | None):
             "Date": row.occurred_on, "Activity": row.kind, "Neighborhood": labels[row.area],
             "Related project": row.project or None, "Status": row.provenance,
         } for row in records], hide_index=True)
+        choices = {
+            row.id: f"#{index} · {row.occurred_on} · {row.kind} · {labels[row.area]} · {' '.join(row.description.split())[:48]}"
+            for index, row in enumerate(records, 1)
+        }
         selected = st.selectbox(
             "Activity to edit or delete", list(by_id), index=None,
-            format_func=lambda key: f"{by_id[key].occurred_on} · {by_id[key].kind} · {labels[by_id[key].area]}",
+            format_func=choices.__getitem__,
             key=f"activity_edit_{revision}", placeholder="Leave blank to record a new activity",
         )
     else:
@@ -114,6 +123,7 @@ def show_tracker(areas: pd.DataFrame | None):
     if entry is None and PREFILL_KEY in st.session_state:
         st.info("The draft supplied a neighborhood and project title. Enter what actually happened. Nothing has been recorded yet.")
         st.button("Clear project prefill", on_click=discard_project_prefill)
+    st.caption("Select Save activity before leaving this form to keep your changes.")
     editor(entry, labels, revision)
     if entry:
         with st.expander("Delete selected activity"):
@@ -140,6 +150,7 @@ def show_tracker(areas: pd.DataFrame | None):
 def show_impact(areas: pd.DataFrame | None):
     st.header("Community Impact")
     st.write("Review self-reported activities from this session. These counts describe recorded work and participation.")
+    st.button("Open Activity Tracker", on_click=go_to_activity_view, args=("Activity Tracker",))
     records = session_records()
     if not records:
         st.info("No activity records yet. Record a completed activity in Activity Tracker or restore a JSON backup.")
