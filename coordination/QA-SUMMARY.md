@@ -16,3 +16,7 @@
 - HW-007 — `a5280b8c244016df83b1fa2e274626334f2c016c`. All 197 unique NTA scores matched NYC Health indicator 2411 and all have official boundaries. Clarified the map, dates and attribution. Fixed uploaded comparisons, vegetation parsing, boolean score coercion and caption contrast. `python -m pytest -q`: 19 passed. Extended local Chrome smoke passed. Axe reported zero automatic violations across six views after fixes, with manual accessibility checks still pending.
 
 - HW-008 — `a782f8fc98cf794ea7459d9fe0b60886071bc989`. Prepared the optional questionnaire, protocol for 3–5 volunteers, de-identified recording plan, and research summary. Dry-ran the Astoria search, comparison reference scores, map join, and CSV task and verified the README link. Volunteer sessions and feedback are pending.
+
+## HW-SPRINT-003
+
+- HW-009 — `6e0458aba249cb206abab295f69778f2d63cac24`. 37 pytest tests passed. Public download returned 262 unique canopy records matching all 262 official boundaries. All 197 scored NTAs have canopy and 65 additional areas have canopy only. City terms are documented and the local snapshot is ignored.
