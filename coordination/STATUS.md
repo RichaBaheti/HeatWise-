@@ -63,3 +63,8 @@
 
 - HW-030 complete: Local v0.5 regression, evidence, user documentation and release notes (`2e439c8ec2df232c819ceb3243bef73ffb1fcf02`). 94 pytest tests and all five Chrome suites passed, including extended uploads and the full activity workflow. Six targeted axe scans found no automated violations. Confirmed local startup, pinned dependency consistency, 197 HVI scores joined to the 262-area canopy roster, and reviewed desktop/mobile screenshots. Actual volunteer and hosted testing are pending.
 - Next: Run the first local volunteer session. HW-005 and HW-006 remain deferred until rights, Git privacy, hosting safeguards, and publication authorization are resolved.
+
+## Post-v0.5 pilot preparation
+
+- HW-031 complete: Validate backups when selected and show the incoming and current record counts before confirmation (`3f402af06a566ea58d1868d7a3342a3ec1c3b557`). Changing the file contents requires fresh confirmation. 94 pytest tests and the local desktop and 390 px Chrome activity workflow passed.
+- Next: Run the first real local volunteer session, including the backup preview, and record anonymous observations. Publication and hosting remain deferred.

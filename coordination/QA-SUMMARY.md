@@ -68,3 +68,7 @@
 - HW-029 — `4628f89a9db17f7128faf15b6717b844a54c1961`. Reviewed 206 history blobs with targeted private-key and token patterns. No matches were found. One work email identity and zero remotes were found. Verified ignore rules for local canopy and generated exports. Python 3.11.14, pip check and the local health endpoint passed. Warm local Streamlit RSS measured 176,320 KiB. Exact source reuse, hosting safeguards, work email, and authorization remain publication blockers.
 
 - HW-030 — `2e439c8ec2df232c819ceb3243bef73ffb1fcf02`. 94 pytest tests and all five Chrome suites passed, including extended uploads and the full activity workflow. Six targeted axe scans found no automated violations. Confirmed local startup, pinned dependency consistency, 197 HVI scores joined to the 262-area canopy roster, and reviewed desktop/mobile screenshots. Actual volunteer and hosted testing are pending.
+
+## Post-v0.5 pilot preparation
+
+- HW-031 — `3f402af06a566ea58d1868d7a3342a3ec1c3b557`. On December 12, 2026, `python -m pytest -q` passed 94 tests before and after the change. `HEATWISE_URL=http://127.0.0.1:8785 .venv/bin/python tests/browser_activities.py ../backup-preview-qa` passed. Chrome verified immediate validation, unchanged session records after a malformed file, incoming and replacement counts, an empty backup preview, fresh confirmation after changing backups, and actual replacement. The existing 390 px activity and dashboard workflow passed. Volunteer testing remains pending.
