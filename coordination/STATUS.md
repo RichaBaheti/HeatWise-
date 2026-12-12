@@ -68,3 +68,6 @@
 
 - HW-031 complete: Validate backups when selected and show the incoming and current record counts before confirmation (`3f402af06a566ea58d1868d7a3342a3ec1c3b557`). Changing the file contents requires fresh confirmation. 94 pytest tests and the local desktop and 390 px Chrome activity workflow passed.
 - Next: Run the first real local volunteer session, including the backup preview, and record anonymous observations. Publication and hosting remain deferred.
+
+- HW-032 complete: Editable local project JSON includes the draft and its linked activities (`365dbf81c61d17be68cb86723bc780034f36a358`). Reopening restores editable fields and adds activities without overwriting existing activity edits. Stable project IDs preserve links after renaming, and older activity backups can still be opened. 104 pytest tests and both Chrome workflow suites passed.
+- Next: Run the first local volunteer session, including saving and reopening an editable project. Publication and hosting remain deferred.
