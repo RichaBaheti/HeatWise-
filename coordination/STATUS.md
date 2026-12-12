@@ -71,3 +71,6 @@
 
 - HW-032 complete: Editable local project JSON includes the draft and its linked activities (`365dbf81c61d17be68cb86723bc780034f36a358`). Reopening restores editable fields and adds activities without overwriting existing activity edits. Stable project IDs preserve links after renaming, and older activity backups can still be opened. 104 pytest tests and both Chrome workflow suites passed.
 - Next: Run the first local volunteer session, including saving and reopening an editable project. Publication and hosting remain deferred.
+
+- HW-033 complete: One-page local project progress PDF with preview, optional draft excerpts, and coverage for self-reported counts (`25848bf3fc3be0d358617bbd8a4da62c0ef75db1`). The updated anonymous pilot ties together exploration, rename, editable reopen, and report export. All 106 pytest tests and five Chrome suites passed.
+- Next: Run the first volunteer session using PILOT-PROJECTS.md and use actual findings to prioritize fixes. Public release requires the unresolved source reuse, Git metadata, repository access, and hosting decisions plus explicit authorization.
