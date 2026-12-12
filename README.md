@@ -57,6 +57,12 @@ In **Community Impact**, filter your session's self-reported activity counts by 
 
 Activity records are held in the current Streamlit session. To keep a copy, use **Back up or restore activities** and download the JSON. You can restore a valid backup up to 1 MiB and 200 records. After you select a backup, review how many activities it contains and how many it will replace. Confirm the restore only when you are ready to replace the current list. If you select a backup with different contents, review and confirm it again. The dashboard CSV is a summary for analysis and cannot restore editable records. See the [local privacy statement and publication checklist](coordination/LAUNCH-READINESS.md) and [v0.5 release notes](coordination/RELEASE-V05.md).
 
+## Share a project progress report
+
+Open **Project progress report** in Project Planner. The preview shows the project and area, recorded date range, and aggregate counts for activities linked to that project. You can include short excerpts of the objective, proposed activities, and success measures. Review the preview, select **Prepare progress PDF**, then download it. Activity descriptions and individual records are omitted. Counts are self-reported, and the report shows how many records contributed to each measure.
+
+The [volunteer pilot for saved projects](coordination/PILOT-PROJECTS.md) covers reopening drafts and reviewing the report before sharing.
+
 ## Upload a CSV
 
 Use `neighborhood` and integer `hvi` from 1 to 5. Optional columns are `vegetation_pct`, `surface_temp_f`, `latitude`, and `longitude`. Use paired decimal-degree coordinates for the optional pin map. Uploads are limited to 10 MB. Rows with missing names, invalid scores, or duplicate names are skipped, and uploaded scores are labeled separately from official NYC scores.

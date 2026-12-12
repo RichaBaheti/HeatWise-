@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from playwright.sync_api import expect, sync_playwright
+from pypdf import PdfReader
 
 BASE = os.getenv("HEATWISE_URL", "http://127.0.0.1:8766")
 DEST = Path(sys.argv[1])
@@ -213,8 +214,23 @@ with sync_playwright() as engine:
     open_project.click()
     expect(reopened.get_by_role("textbox", name="Project title")).to_have_value(RENAMED)
     expect(reopened.get_by_role("textbox", name="Proposed activities")).to_have_value("QA ONLY. Compare two example sites.")
+    reopened.get_by_text("Project progress report", exact=True).click()
+    expect(reopened.get_by_text("Draft excerpts omitted for sharing.")).to_be_visible()
+    reopened.get_by_role("button", name="Prepare progress PDF").click()
+    expect(reopened.get_by_role("button", name="Download progress report (PDF)")).to_be_visible()
+    confirm(reopened, "Include draft excerpts")
+    expect(reopened.get_by_role("button", name="Download progress report (PDF)")).to_have_count(0)
+    reopened.get_by_role("button", name="Prepare progress PDF").click()
+    progress_pdf = download(reopened, "Download progress report (PDF)")
+    page, = PdfReader(io.BytesIO(progress_pdf)).pages
+    progress_text = " ".join(page.extract_text().split())
+    for phrase in (RENAMED, "Compare two example sites", "1 self-reported activity", "Unknown"):
+        assert phrase in progress_text
+    assert "Checked two example locations" not in progress_text
+    (DEST / "heatwise-project-progress-qa.pdf").write_bytes(progress_pdf)
+    assert reopened.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     navigate(reopened, "Community Impact")
     choose(reopened, "Filter by related project", RENAMED)
     expect(reopened.get_by_test_id("stMetricValue")).to_have_text(["1", "0", "2", "Unknown"])
-    print("Editable project download, rename-stable link, invalid file, and fresh-session reopen at 390px passed.", flush=True)
+    print("Editable project download, rename-stable link, reopen, and report preview/PDF at 390px passed.", flush=True)
     browser.close()

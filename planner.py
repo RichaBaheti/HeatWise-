@@ -9,6 +9,7 @@ from activity_views import PROJECT_TITLES_KEY, RECORDS_KEY, discard_project_pref
 from canopy import CANOPY_YEAR
 from data_utils import HVI_YEAR
 from planning_guidance import GUIDANCE
+from project_progress import NOTES, make_progress_pdf, summarize_project
 from projects import FIELDS, export_project, import_project, merge_project_activities, validate_draft
 from proposal import make_proposal
 from reports import report_date
@@ -164,6 +165,37 @@ def project_file_controls(project_id, draft, codes):
             st.rerun()
 
 
+def progress_report(project_id, draft, area):
+    with st.expander("Project progress report"):
+        if area is None or not draft["title"].strip():
+            st.info("Choose a neighborhood and enter a project title to preview a progress report.")
+            return
+        st.caption("The PDF includes the project title, neighborhood, activity dates and aggregate counts. Review them before sharing.")
+        include_plan = st.checkbox("Include draft excerpts")
+        summary = summarize_project(draft, project_id, area, session_records(), report_date(), include_plan)
+        st.text(summary.title)
+        st.text(summary.area)
+        st.markdown("**Project plan**")
+        for label, excerpt in summary.plan:
+            st.markdown(f"**{label}**")
+            st.text(excerpt)
+        if not summary.plan:
+            st.caption("Draft excerpts omitted for sharing.")
+        st.markdown("**Completed activities**")
+        st.write(f"{summary.activity_label}. {summary.period}.")
+        st.dataframe([{"Measure": label, "Reported total": value, "Activities reporting": coverage}
+                      for label, value, coverage in summary.counts], hide_index=True)
+        st.caption(" ".join(NOTES))
+        key = "heatwise_prepared_progress"
+        if st.button("Prepare progress PDF"):
+            st.session_state[key] = (project_id, summary, make_progress_pdf(summary))
+        prepared = st.session_state.get(key)
+        if prepared is not None and prepared[:2] == (project_id, summary):
+            st.download_button("Download progress report (PDF)", prepared[2],
+                               f"heatwise-project-{project_id[:8]}-progress-report.pdf",
+                               mime="application/pdf", on_click="ignore")
+
+
 def show_planner(areas: pd.DataFrame | None):
     st.header("Community Project Planner")
     st.write("Choose an area, start with a template, and edit a draft for your school or community group.")
@@ -245,6 +277,8 @@ def show_planner(areas: pd.DataFrame | None):
             st.download_button("Download draft proposal (PDF)", prepared[1], f"heatwise-{code.lower()}-draft-proposal.pdf",
                                mime="application/pdf", on_click="ignore", key="project_proposal_download")
     st.caption("Review the file before sharing. The PDF labels the project as a draft and keeps potential partners and proposed measures separate from observations.")
+
+    progress_report(project_id, draft, labels.get(code))
 
     with st.expander("Reset options"):
         st.write("Reset clears the selected area and replaces all edits with the first template.")

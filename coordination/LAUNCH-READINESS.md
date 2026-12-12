@@ -39,3 +39,9 @@ The attribution and snapshot manifest records dates, sources, geometry, and tran
 ## Accessibility and known issues
 
 Completed internal QA is recorded in [QA-SUMMARY.md](QA-SUMMARY.md). Physical mobile devices, screen readers, full focus order, map canvas behavior and contrast over live basemaps still need manual checks. Use the tables and neighborhood picker to read data without interpreting the map. A new activity session starts empty. Counts may be incomplete and participant counts may include repeat attendance. The activity tracker provides no independent verification. Real volunteer sessions remain pending.
+
+## Roadmap preflight
+
+On December 12, 2026, the NYC Parks ArcGIS item still listed public access and linked to NYC.gov terms for license information. No separate snapshot redistribution or hosted-use permission was established. Streamlit Community Cloud still documents overrides for usage statistics and XSRF protection. The local checkout has no configured Git remote. [ArcGIS item metadata](https://www.arcgis.com/sharing/rest/content/items/33f084d23bb540259f53e6c25d2cd4e7?f=pjson) · [Community Cloud configuration](https://docs.streamlit.io/deploy/streamlit-community-cloud/status)
+
+Editable project JSON can contain full drafts and linked activity descriptions. Project progress PDFs contain the project title, neighborhood, recorded date range, and aggregate counts. Draft excerpts are optional. Check the preview before sharing. Both downloads are explicit, generated in memory, and ignored by Git when saved under their suggested filenames. Include JSON reopen, session isolation, and the PDF preview and download in eventual hosted acceptance tests.
