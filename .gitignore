@@ -11,6 +11,7 @@ data/.canopy-*/
 
 # Explicit local HeatWise downloads, including duplicate browser downloads.
 heatwise-activities*.json
+heatwise-project-*.json
 heatwise-activity-summary*.csv
 heatwise-*-draft-proposal*.pdf
 heatwise-*-report*.pdf

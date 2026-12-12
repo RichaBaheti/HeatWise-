@@ -6,13 +6,17 @@ from io import StringIO
 from activities import COUNT_FIELDS, PROVENANCE
 
 
+def project_key(row):
+    return (row.project_id, "") if row.project_id else (None, row.project)
+
+
 def filter_records(records, kinds, areas, month=None, project=None):
     return [
         row for row in records
         if (not kinds or row.kind in kinds)
         and (not areas or row.area in areas)
         and (month is None or row.occurred_on.startswith(month))
-        and (project is None or row.project == project)
+        and (project is None or project_key(row) == project)
     ]
 
 

@@ -1,4 +1,5 @@
 """Local activity tracker UI."""
+from dataclasses import replace
 from datetime import date
 from hashlib import sha256
 
@@ -9,13 +10,14 @@ import streamlit as st
 from activities import (
     ACTIVITY_TYPES, COUNT_FIELDS, delete_activity, export_backup, from_form, import_backup, save_activity,
 )
-from impact import breakdowns, filter_records, neighborhood_totals, summary_csv, totals
+from impact import breakdowns, filter_records, neighborhood_totals, project_key, summary_csv, totals
 from reports import report_date
 
 RECORDS_KEY = "heatwise_activity_records"
 REVISION_KEY = "heatwise_activity_revision"
 NOTICE_KEY = "heatwise_activity_notice"
 PREFILL_KEY = "heatwise_activity_prefill"
+PROJECT_TITLES_KEY = "heatwise_project_titles"
 
 
 def go_to_activity_view(view):
@@ -26,8 +28,12 @@ def session_records():
     return st.session_state.setdefault(RECORDS_KEY, [])
 
 
-def start_project_activity(area, project):
-    st.session_state[PREFILL_KEY] = {"area": area, "project": project}
+def project_title(project_id, fallback):
+    return st.session_state.get(PROJECT_TITLES_KEY, {}).get(project_id, fallback)
+
+
+def start_project_activity(area, project, project_id):
+    st.session_state[PREFILL_KEY] = {"area": area, "project": project, "project_id": project_id}
     st.session_state[REVISION_KEY] = st.session_state.get(REVISION_KEY, 0) + 1
     st.session_state["heatwise_view"] = "Activity Tracker"
 
@@ -61,7 +67,12 @@ def editor(entry, labels, revision):
                             format_func=labels.__getitem__)
         occurred = st.date_input("Date activity took place", date.fromisoformat(entry.occurred_on) if entry else today, max_value=today)
         description = st.text_area("What happened?", value("description"), max_chars=500)
-        project = st.text_input("Related project title (optional)", value("project"), max_chars=120)
+        project_id = value("project_id", None)
+        if project_id is None:
+            project = st.text_input("Related project title (optional)", value("project"), max_chars=120)
+        else:
+            project = project_title(project_id, value("project"))
+            st.text(f"Linked project — {project}")
         st.caption("Leave counts blank when unknown or inapplicable. Enter 0 only if the reported count was zero.")
         counts = {}
         for field, label in COUNT_FIELDS.items():
@@ -77,7 +88,7 @@ def editor(entry, labels, revision):
             record = from_form({
                 "kind": kind, "area": area, "occurred_on": occurred.isoformat() if occurred else "", "description": description,
                 "project": project, **counts, "other_label": other_label, "other_count": other_count,
-            }, labels, today, confirmed=confirmed, activity_id=value("id", None))
+            }, labels, today, confirmed=confirmed, activity_id=value("id", None), project_id=project_id)
             updated = save_activity(session_records(), record)
         except ValueError as exc:
             st.error(str(exc))
@@ -104,7 +115,7 @@ def show_tracker(areas: pd.DataFrame | None):
     if records:
         st.dataframe([{
             "Date": row.occurred_on, "Activity": row.kind, "Neighborhood": labels[row.area],
-            "Related project": row.project or None, "Status": row.provenance,
+            "Related project": project_title(row.project_id, row.project) or None, "Status": row.provenance,
         } for row in records], hide_index=True)
         choices = {
             row.id: f"#{index} · {row.occurred_on} · {row.kind} · {labels[row.area]} · {' '.join(row.description.split())[:48]}"
@@ -122,7 +133,7 @@ def show_tracker(areas: pd.DataFrame | None):
     entry = by_id.get(selected)
     st.subheader("Edit activity" if entry else "Record a completed activity")
     if entry is None and PREFILL_KEY in st.session_state:
-        st.info("The draft supplied a neighborhood and project title. Enter what actually happened. Nothing has been recorded yet.")
+        st.info("The draft supplied a neighborhood and linked project. Enter what actually happened. Nothing has been recorded yet.")
         st.button("Clear project prefill", on_click=discard_project_prefill)
     st.caption("Select Save activity before leaving this form to keep your changes.")
     editor(entry, labels, revision)
@@ -134,7 +145,8 @@ def show_tracker(areas: pd.DataFrame | None):
 
     with st.expander("Back up or restore activities"):
         st.write("JSON is the editable backup format. Restoring a backup replaces this session’s current list after validation.")
-        st.download_button("Download activity backup (JSON)", export_backup(records), "heatwise-activities.json",
+        backup_records = [replace(row, project=project_title(row.project_id, row.project)) for row in records]
+        st.download_button("Download activity backup (JSON)", export_backup(backup_records), "heatwise-activities.json",
                            mime="application/json", on_click="ignore")
         upload = st.file_uploader("Activity backup JSON", type=["json"], max_upload_size=1, key=f"activity_upload_{revision}")
         if upload is None:
@@ -179,8 +191,15 @@ def show_impact(areas: pd.DataFrame | None):
     kinds = left.multiselect("Filter by activity type", ACTIVITY_TYPES, placeholder="All activity types")
     codes = right.multiselect("Filter by neighborhood", available, format_func=labels.__getitem__, placeholder="All neighborhoods")
     month = st.selectbox("Filter by month", months, index=None, placeholder="All recorded months")
-    projects = sorted({row.project for row in records if row.project})
-    project = st.selectbox("Filter by related project", projects, index=None, placeholder="All projects") if projects else None
+    projects = {project_key(row): project_title(row.project_id, row.project) for row in records if row.project}
+    titles = list(projects.values())
+    for (project_id, legacy_title), title in projects.items():
+        if titles.count(title) > 1:
+            projects[(project_id, legacy_title)] = f"{title} ({project_id[:8] if project_id else 'title only'})"
+    project = st.selectbox(
+        "Filter by related project", sorted(projects, key=projects.get), index=None,
+        placeholder="All projects", format_func=projects.__getitem__,
+    ) if projects else None
     filtered = filter_records(records, kinds, codes, month, project)
     if not filtered:
         st.info("No activities match these filters. Clear a filter to see more records.")

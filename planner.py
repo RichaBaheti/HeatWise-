@@ -1,11 +1,15 @@
-"""Editable, session-only community project drafts."""
+"""Editable community project drafts with user-controlled local files."""
+from hashlib import sha256
+from uuid import uuid4
+
 import pandas as pd
 import streamlit as st
 
-from activity_views import start_project_activity
+from activity_views import PROJECT_TITLES_KEY, RECORDS_KEY, discard_project_prefill, session_records, start_project_activity
 from canopy import CANOPY_YEAR
 from data_utils import HVI_YEAR
 from planning_guidance import GUIDANCE
+from projects import FIELDS, export_project, import_project, merge_project_activities, validate_draft
 from proposal import make_proposal
 from reports import report_date
 
@@ -43,17 +47,11 @@ TEMPLATES = {
         "Number of participants; number of anonymous feedback responses",
     ),
 }
-FIELDS = {
-    "title": ("Project title", 120),
-    "objective": ("Project objective", 1200),
-    "audience": ("Intended audience", 600),
-    "activities": ("Proposed activities", 2400),
-    "partners": ("Potential partners", 900),
-    "timeline": ("Proposed timeline", 1200),
-    "metrics": ("Proposed success measures", 1200),
-}
 STATE_KEY = "heatwise_project_draft"
+PROJECT_ID_KEY = "heatwise_project_id"
 PREPARED_KEY = "heatwise_prepared_proposal"
+EDITABLE_FILE_KEY = "heatwise_prepared_project_file"
+OPEN_REVISION_KEY = "heatwise_project_open_revision"
 WIDGET_PREFIX = "_planner_"
 
 
@@ -102,6 +100,8 @@ def apply_selected_template():
 def reset_draft():
     draft = new_draft()
     update_fields(draft, draft)
+    st.session_state.pop(PROJECT_ID_KEY, None)
+    st.session_state.pop(EDITABLE_FILE_KEY, None)
     st.session_state["_planner_confirm_reset"] = False
 
 
@@ -117,17 +117,70 @@ def draft_input(container, field):
     draw(label, key=WIDGET_PREFIX + field, max_chars=limit, on_change=save_field, args=(field,))
 
 
+def project_file_controls(project_id, draft, codes):
+    with st.expander("Save or reopen editable project"):
+        st.write("Save a JSON file to continue editing later. It includes this draft and activities linked to it. Keep the file private.")
+        records = session_records()
+        prepared = st.session_state.get(EDITABLE_FILE_KEY)
+        if st.button("Prepare editable project file"):
+            st.session_state.pop(EDITABLE_FILE_KEY, None)
+            prepared = None
+            try:
+                validate_draft(draft, codes, TEMPLATES)
+                prepared = export_project(project_id, draft, records)
+            except ValueError as exc:
+                st.error(str(exc))
+            else:
+                st.session_state[EDITABLE_FILE_KEY] = prepared
+        if prepared is not None and prepared == export_project(project_id, draft, records):
+            st.download_button("Download editable project (JSON)", prepared, f"heatwise-project-{project_id[:8]}.json",
+                               mime="application/json", on_click="ignore")
+
+        revision = st.session_state.get(OPEN_REVISION_KEY, 0)
+        upload = st.file_uploader("Editable project file", type=["json"], max_upload_size=1,
+                                  key=f"heatwise_project_upload_{revision}")
+        if upload is None:
+            return
+        uploaded = upload.getvalue()
+        try:
+            incoming_id, incoming_draft, incoming_rows = import_project(uploaded, codes, TEMPLATES, report_date())
+            merged = merge_project_activities(records, incoming_rows)
+        except ValueError as exc:
+            st.error(str(exc))
+            return
+        st.text(f"Project to open — {incoming_draft['title'].strip() or 'Untitled project'}")
+        st.write(f"Activities to add · {len(merged) - len(records)}")
+        st.caption("Opening replaces the current draft. Save it first to keep your edits. Existing activities stay in this session, including edits to activities already in the file.")
+        confirmation_key = f"{revision}_{sha256(uploaded).hexdigest()}"
+        confirmed = st.checkbox("Replace the current draft with this project", key=f"project_confirm_{confirmation_key}")
+        opened = st.button("Open editable project", key=f"project_open_{confirmation_key}", disabled=not confirmed)
+        if opened and confirmed:
+            st.session_state[PROJECT_ID_KEY] = incoming_id
+            st.session_state[RECORDS_KEY] = merged
+            discard_project_prefill()
+            st.session_state.pop(EDITABLE_FILE_KEY, None)
+            st.session_state[OPEN_REVISION_KEY] = revision + 1
+            update_fields(incoming_draft, incoming_draft)
+            st.rerun()
+
+
 def show_planner(areas: pd.DataFrame | None):
     st.header("Community Project Planner")
     st.write("Choose an area, start with a template, and edit a draft for your school or community group.")
-    st.caption("The draft stays in this browser session. Use group roles and public facts. Leave out names, contact details, and private information.")
+    st.caption("Draft edits stay in this session until you download an editable project file. Leave out names, contact details, and private information.")
     if areas is None:
         st.info("The neighborhood directory is unavailable. Your active draft stays in this session.")
         return
 
     draft = st.session_state.setdefault(STATE_KEY, new_draft())
+    if PROJECT_ID_KEY not in st.session_state:
+        st.session_state[PROJECT_ID_KEY] = uuid4().hex
+    project_id = st.session_state[PROJECT_ID_KEY]
+    if draft["title"].strip():
+        st.session_state.setdefault(PROJECT_TITLES_KEY, {})[project_id] = draft["title"].strip()
     by_code = areas.set_index("nta_code", drop=False)
     labels = {row.nta_code: f"{row.neighborhood} ({row.nta_code})" for row in areas.itertuples()}
+    project_file_controls(project_id, draft, labels)
     for field, value in draft.items():
         st.session_state.setdefault(WIDGET_PREFIX + field, value)
 
@@ -174,9 +227,9 @@ def show_planner(areas: pd.DataFrame | None):
     draft_input(metrics, "metrics")
 
     st.subheader("Document an activity")
-    st.caption("Send the neighborhood and title to a blank activity form when you have something to record. Planned activities and targets stay here.")
+    st.caption("Open a blank activity form linked to this project. Planned activities and targets stay here.")
     st.button("Start activity from this draft", on_click=start_project_activity,
-              args=(code, draft["title"].strip()), disabled=code is None or not draft["title"].strip())
+              args=(code, draft["title"].strip(), project_id), disabled=code is None or not draft["title"].strip())
     st.subheader("Download your draft")
     errors = draft_errors(draft, by_code.index)
     if errors:

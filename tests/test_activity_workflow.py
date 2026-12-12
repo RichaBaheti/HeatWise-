@@ -6,6 +6,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from activity_views import RECORDS_KEY
+from planner import PROJECT_ID_KEY
 
 APP = Path(__file__).resolve().parents[1] / "app.py"
 
@@ -23,7 +24,7 @@ def test_prefill_does_not_create_record_and_explicit_save_keeps_actual_counts():
         app.text_input(key="_planner_title").set_value("Neighborhood shade project").run()
         button(app, "Start activity from this draft").click().run()
         assert app.session_state[RECORDS_KEY] == []
-        assert next(field for field in app.text_input if field.label == "Related project title (optional)").value == "Neighborhood shade project"
+        assert any(item.value == "Linked project — Neighborhood shade project" for item in app.text)
         assert next(field for field in app.selectbox if field.label == "Activity neighborhood").value == "QN0103"
         description = next(field for field in app.text_area if field.label == "What happened?")
         description.set_value("Walked three shade observation sites.")
@@ -35,6 +36,7 @@ def test_prefill_does_not_create_record_and_explicit_save_keeps_actual_counts():
         button(app, "Save activity").click().run()
         row, = app.session_state[RECORDS_KEY]
         assert row.project == "Neighborhood shade project" and row.area == "QN0103"
+        assert row.project_id == app.session_state[PROJECT_ID_KEY]
         assert row.participants == 0 and row.locations is None
         app.radio(key="heatwise_view").set_value("Community Impact").run()
         assert [m.value for m in app.metric] == ["1", "0", "Unknown", "Unknown"]

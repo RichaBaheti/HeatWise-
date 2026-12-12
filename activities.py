@@ -11,7 +11,8 @@ MAX_BYTES = 1024 * 1024
 MAX_RECORDS = 200
 MAX_COUNT = 1_000_000
 PROVENANCE = "Self-reported completed activity"
-SCHEMA = "heatwise-activities-v1"
+LEGACY_SCHEMA = "heatwise-activities-v1"
+SCHEMA = "heatwise-activities-v2"
 COUNT_FIELDS = {
     "participants": "Reported participants",
     "locations": "Locations assessed",
@@ -33,6 +34,11 @@ class Activity:
     other_label: str
     other_count: int | None
     provenance: str = PROVENANCE
+    project_id: str | None = None
+
+
+def valid_id(value):
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{32}", value) is not None
 
 
 def checked_text(value, label, limit, required=False):
@@ -64,8 +70,10 @@ def form_count(value, label):
 def validate_activity(raw, codes, today):
     if not isinstance(raw, dict) or raw.keys() != {field.name for field in fields(Activity)}:
         raise ValueError("The activity fields do not match this backup version.")
-    if not isinstance(raw["id"], str) or not re.fullmatch(r"[0-9a-f]{32}", raw["id"]):
+    if not valid_id(raw["id"]):
         raise ValueError("The activity has an invalid ID.")
+    if raw["project_id"] is not None and not valid_id(raw["project_id"]):
+        raise ValueError("The activity has an invalid project ID.")
     if raw["kind"] not in ACTIVITY_TYPES:
         raise ValueError("Choose a valid activity type.")
     if not isinstance(raw["area"], str) or raw["area"] not in codes:
@@ -91,16 +99,18 @@ def validate_activity(raw, codes, today):
         cleaned[key] = checked_text(raw[key], label, limit, required)
     for key, label in {**COUNT_FIELDS, "other_count": "Other measure count"}.items():
         cleaned[key] = checked_count(raw[key], label)
+    if cleaned["project_id"] is not None and not cleaned["project"]:
+        raise ValueError("An activity linked to a project needs a project title.")
     if bool(cleaned["other_label"]) != (cleaned["other_count"] is not None):
         raise ValueError("Provide both the other measure name and its count, or leave both blank.")
     return Activity(**cleaned)
 
 
-def from_form(data, codes, today, *, confirmed, activity_id=None):
+def from_form(data, codes, today, *, confirmed, activity_id=None, project_id=None):
     if not confirmed:
         raise ValueError("Confirm that this activity took place.")
     return validate_activity({
-        **data, "id": activity_id or uuid4().hex, "provenance": PROVENANCE,
+        **data, "id": activity_id or uuid4().hex, "provenance": PROVENANCE, "project_id": project_id,
         **{key: form_count(data[key], label) for key, label in {**COUNT_FIELDS, "other_count": "Other measure count"}.items()},
     }, codes, today)
 
@@ -132,22 +142,34 @@ def unique_keys(pairs):
     return found
 
 
-def import_backup(data, codes, today):
+def read_backup_json(data):
     if len(data) > MAX_BYTES:
         raise ValueError("Choose a JSON backup no larger than 1 MB.")
     try:
-        payload = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique_keys)
+        return json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique_keys)
     except (UnicodeError, ValueError, RecursionError) as exc:
         raise ValueError("The backup is not valid UTF-8 JSON.") from exc
-    if not isinstance(payload, dict) or payload.keys() != {"format", "activities"} or payload["format"] != SCHEMA:
+
+
+def import_backup(data, codes, today):
+    payload = read_backup_json(data)
+    if (not isinstance(payload, dict) or payload.keys() != {"format", "activities"}
+            or payload["format"] not in (SCHEMA, LEGACY_SCHEMA)):
         raise ValueError("Choose a HeatWise activity JSON backup with the supported version.")
-    rows = payload["activities"]
+    return backup_activities(payload["activities"], codes, today, legacy=payload["format"] == LEGACY_SCHEMA)
+
+
+def backup_activities(rows, codes, today, *, legacy=False):
     if not isinstance(rows, list) or len(rows) > MAX_RECORDS:
         raise ValueError(f"A backup must contain a list of no more than {MAX_RECORDS} activities.")
     result = []
     seen = set()
     for index, raw in enumerate(rows, start=1):
         try:
+            if legacy and isinstance(raw, dict):
+                if "project_id" in raw:
+                    raise ValueError("The activity fields do not match this backup version.")
+                raw = {**raw, "project_id": None}
             record = validate_activity(raw, codes, today)
             if record.id in seen:
                 raise ValueError("Activity ID is repeated.")

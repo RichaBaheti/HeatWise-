@@ -43,7 +43,7 @@ def test_an_activity_requires_explicit_completion():
     {"participants": True}, {"locations": -1}, {"materials": 0.5}, {"area": "NY0001"},
     {"occurred_on": "2026-02-31"}, {"occurred_on": "2026-12-09"}, {"description": " "},
     {"provenance": "Independently verified"}, {"other_label": "Workshop kits"}, {"other_count": 2},
-    {"project": "\x00"}, {"description": "x" * 501},
+    {"project_id": "invalid"}, {"project": "\x00"}, {"description": "x" * 501},
 ])
 def test_invalid_records_rejected(override):
     with pytest.raises(ValueError):
@@ -70,3 +70,11 @@ def test_duplicate_records_and_oversized_lists_rejected():
 def test_valid_extra_measure_and_canopy_only_area():
     record = new_activity(area="QN0171", other_label="Workshop kits", other_count="0")
     assert record.other_count == 0 and record.other_label == "Workshop kits"
+
+
+def test_legacy_backup_preserves_title_only_association():
+    record = new_activity()
+    payload = json.loads(export_backup([record]))
+    payload["format"] = "heatwise-activities-v1"
+    del payload["activities"][0]["project_id"]
+    assert import_backup(json.dumps(payload).encode(), CODES, TODAY) == [record]
