@@ -100,39 +100,59 @@ with sync_playwright() as engine:
     expect(desk.get_by_test_id("stMetricValue").nth(1)).to_have_text("7")
 
     navigate(desk, "Activity Tracker")
-    choose(desk, "Activity to edit or delete", "Shade assessment")
-    desk.get_by_text("Delete selected activity", exact=True).click()
-    confirm(desk, "Confirm deleting this record")
-    desk.get_by_role("button", name="Delete activity").click()
-    expect(desk.get_by_text("No activity records in this session.")).to_be_visible()
-
     restore = desk.get_by_text("Back up or restore activities", exact=True)
     details = desk.get_by_test_id("stExpander").filter(has_text="Back up or restore activities")
     if not details.get_by_text("Download activity backup (JSON)", exact=True).is_visible():
         restore.click()
     uploader = details.locator("input[type=file]")
-    with desk.expect_response(lambda response: "/upload_file/" in response.url and response.request.method == "PUT") as uploaded:
-        uploader.set_input_files({"name": "invalid.json", "mimeType": "application/json", "buffer": b"{"})
-    assert uploaded.value.ok
-    expect(details.get_by_text("Replace my current activity list with this backup")).to_be_attached()
-    if not details.get_by_text("Replace my current activity list with this backup").is_visible():
-        restore.click()
-    expect(details.get_by_text("invalid.json", exact=True)).to_be_visible()
-    confirm(desk, "Replace my current activity list with this backup")
-    desk.get_by_role("button", name="Restore activity backup").click()
+    restore_button = desk.get_by_role("button", name="Restore activity backup")
+    confirmation = desk.get_by_role("checkbox", name="Replace my current activity list with this backup")
+
+    def upload_backup(name, data):
+        with desk.expect_response(lambda response: "/upload_file/" in response.url and response.request.method == "PUT") as uploaded:
+            uploader.set_input_files({"name": name, "mimeType": "application/json", "buffer": data})
+        assert uploaded.value.ok
+
+    upload_backup("invalid.json", b"{")
     expect(desk.get_by_text("The backup is not valid UTF-8 JSON.")).to_be_visible()
-    expect(desk.get_by_text("No activity records in this session.")).to_be_visible()
-    uploader.set_input_files({"name": "backup.json", "mimeType": "application/json", "buffer": backup})
-    expect(details.get_by_text("backup.json", exact=True)).to_be_visible()
-    desk.get_by_role("button", name="Restore activity backup").click()
-    expect(desk.get_by_text("Restored 1 self-reported activity records.")).to_be_visible()
+    expect(restore_button).to_have_count(0)
+    current = download(desk, "Download activity backup (JSON)")
+    assert json.loads(current)["activities"][0]["participants"] == 7
+
+    upload_backup("backup.json", backup)
+    expect(desk.get_by_text("This backup contains 1 activity.")).to_be_visible()
+    expect(desk.get_by_text("Restoring will replace 1 activity currently in this session.", exact=False)).to_be_visible()
+    expect(restore_button).to_be_disabled()
+    confirmation.press("Space")
+    expect(restore_button).to_be_enabled()
+    desk.get_by_text("This backup contains 1 activity.").evaluate("label => label.scrollIntoView({block: 'center'})")
+    desk.screenshot(path=DEST / "heatwise-backup-preview-qa.png")
+
+    empty = json.loads(backup)
+    empty["activities"] = []
+    upload_backup("empty.json", json.dumps(empty).encode("utf-8"))
+    expect(desk.get_by_text("This backup contains 0 activities.")).to_be_visible()
+    expect(confirmation).not_to_be_checked()
+    expect(restore_button).to_be_disabled()
+    upload_backup("backup.json", backup)
+    expect(desk.get_by_text("This backup contains 1 activity.")).to_be_visible()
+    expect(restore_button).to_be_disabled()
+    confirmation.press("Space")
+    restore_button.click()
+    expect(desk.get_by_text("Restored 1 activity.")).to_be_visible()
     navigate(desk, "Community Impact")
     expect(desk.get_by_test_id("stMetricValue")).to_have_text(["1", "0", "2", "Unknown"])
     desk.get_by_test_id("stMultiSelect").filter(has_text="Filter by activity type").get_by_role("combobox").click()
     desk.get_by_role("option", name="Community meeting", exact=True).click()
     desk.keyboard.press("Escape")
     expect(desk.get_by_text("No activities match these filters.", exact=False)).to_be_visible()
-    print("Desktop planner, explicit save, filters, summary CSV, edit, delete, and invalid/valid backup restore passed.", flush=True)
+    navigate(desk, "Activity Tracker")
+    choose(desk, "Activity to edit or delete", "Shade assessment")
+    desk.get_by_text("Delete selected activity", exact=True).click()
+    confirm(desk, "Confirm deleting this record")
+    desk.get_by_role("button", name="Delete activity").click()
+    expect(desk.get_by_text("No activity records in this session.")).to_be_visible()
+    print("Desktop planner, filters, CSV, CRUD, backup preview, confirmation reset, and invalid/valid restore passed.", flush=True)
 
     phone = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     phone.goto(BASE)

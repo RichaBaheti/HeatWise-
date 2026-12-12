@@ -53,7 +53,7 @@ In **Project Planner**, select **Start activity from this draft** to fill in the
 
 In **Community Impact**, filter your session's self-reported activity counts by activity type, neighborhood, month, or related project. Charts show categories and recorded months. The neighborhood table and filtered CSV show counts and reporting coverage. Enter zero when you know the count is zero. Leave measures blank when unknown or inapplicable. Unknown values stay blank in the CSV. Participant totals may include repeat attendance. These are activity and participation counts without independent verification.
 
-Activity records are held in the current Streamlit session. To keep a copy, use **Back up or restore activities** and download the JSON. You can restore a valid backup up to 1 MiB and 200 records. A confirmed restore replaces the current list. The dashboard CSV is a summary for analysis and cannot restore editable records. See the [local privacy statement and publication checklist](coordination/LAUNCH-READINESS.md) and [v0.5 release notes](coordination/RELEASE-V05.md).
+Activity records are held in the current Streamlit session. To keep a copy, use **Back up or restore activities** and download the JSON. You can restore a valid backup up to 1 MiB and 200 records. After you select a backup, review how many activities it contains and how many it will replace. Confirm the restore only when you are ready to replace the current list. If you select a backup with different contents, review and confirm it again. The dashboard CSV is a summary for analysis and cannot restore editable records. See the [local privacy statement and publication checklist](coordination/LAUNCH-READINESS.md) and [v0.5 release notes](coordination/RELEASE-V05.md).
 
 ## Upload a CSV
 

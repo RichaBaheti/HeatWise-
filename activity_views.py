@@ -1,5 +1,6 @@
 """Local activity tracker UI."""
 from datetime import date
+from hashlib import sha256
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -136,15 +137,27 @@ def show_tracker(areas: pd.DataFrame | None):
         st.download_button("Download activity backup (JSON)", export_backup(records), "heatwise-activities.json",
                            mime="application/json", on_click="ignore")
         upload = st.file_uploader("Activity backup JSON", type=["json"], max_upload_size=1, key=f"activity_upload_{revision}")
-        if upload is not None:
-            confirmed = st.checkbox("Replace my current activity list with this backup", key=f"activity_restore_{revision}")
-            if confirmed and st.button("Restore activity backup"):
-                try:
-                    imported = import_backup(upload.getvalue(), labels, report_date())
-                except ValueError as exc:
-                    st.error(str(exc))
-                else:
-                    update_records(imported, f"Restored {len(imported)} self-reported activity records.")
+        if upload is None:
+            return
+        data = upload.getvalue()
+        try:
+            imported = import_backup(data, labels, report_date())
+        except ValueError as exc:
+            st.error(str(exc))
+            return
+
+        incoming = f"{len(imported)} {'activity' if len(imported) == 1 else 'activities'}"
+        st.info(f"This backup contains {incoming}.")
+        if records:
+            current = f"{len(records)} {'activity' if len(records) == 1 else 'activities'}"
+            st.warning(f"Restoring will replace {current} currently in this session. Download a backup first to keep a copy.")
+        else:
+            st.caption("This session has no saved activities.")
+        backup_key = f"{revision}_{sha256(data).hexdigest()}"
+        confirmed = st.checkbox("Replace my current activity list with this backup", key=f"activity_confirm_{backup_key}")
+        restore = st.button("Restore activity backup", key=f"activity_restore_{backup_key}", disabled=not confirmed)
+        if restore and confirmed:
+            update_records(imported, f"Restored {incoming}.")
 
 
 def show_impact(areas: pd.DataFrame | None):
