@@ -313,7 +313,16 @@ def show_methods():
 def show_heat_dashboard(data, mode):
     st.header("Filter neighborhoods")
     first, second = st.columns(2)
-    query = first.text_input("Search neighborhood or NTA code" if mode == OFFICIAL else "Search neighborhood")
+    if mode == OFFICIAL:
+        neighborhoods = {f"{row.neighborhood} ({row.nta_code})": row.nta_code for row in data.itertuples()}
+        selection = first.selectbox(
+            "Search neighborhood or NTA code", sorted(neighborhoods), index=None,
+            accept_new_options=True, placeholder="Type a name or NTA code",
+            help="Choose a neighborhood, or use Add to search for all matches.",
+        )
+        query = neighborhoods.get(selection, selection or "")
+    else:
+        query = first.text_input("Search neighborhood")
     levels = second.multiselect("HVI levels", HVI_LEVELS, default=HVI_LEVELS, key="hvi_levels")
     boroughs = st.multiselect("Boroughs", sorted(BOROUGHS.values()), help="Leave blank to show all boroughs.") if mode == OFFICIAL else []
     filtered = filter_neighborhoods(data, levels, query, boroughs or None)

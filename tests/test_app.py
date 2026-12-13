@@ -25,11 +25,14 @@ def test_missing_snapshot_allows_switching_to_demo():
 
 def test_search_no_results_and_reset():
     app = AppTest.from_file(APP_PATH, default_timeout=20).run()
-    app.text_input[0].set_value("BX0101").run()
+    search = app.selectbox[0]
+    bx_option = next(label for label in search.options if label.endswith("(BX0101)"))
+    search.set_value(bx_option).run()
     assert [metric.value for metric in app.metric] == ["1", "5 / 5", "1"]
-    app.text_input[0].set_value("[").run()
+    app.multiselect[1].set_value(["Queens"]).run()
     assert "No neighborhoods match" in app.info[0].value
-    app.text_input[0].set_value("").run()
+    app.selectbox[0].set_value(None)
+    app.multiselect[1].set_value([]).run()
     assert app.metric[0].value == "197"
     assert not app.exception
 
@@ -55,7 +58,7 @@ def test_official_dashboard_labels_hvi_and_surface_temperature_dates():
 
 def test_official_navigation_keeps_community_available_after_no_heat_results():
     app = AppTest.from_file(APP_PATH, default_timeout=20).run()
-    app.text_input[0].set_value("no matching area").run()
+    app.multiselect[0].set_value([]).run()
     assert "No neighborhoods match" in app.info[0].value
     app.radio(key="heatwise_view").set_value("Community Action").run()
     assert "Community Action" in [heading.value for heading in app.header]

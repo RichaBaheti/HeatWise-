@@ -62,9 +62,9 @@ with sync_playwright() as playwright:
     page.screenshot(path=destination / "heatwise-v03-borough-summary.png")
 
     navigate(page, "Overview")
-    search = page.get_by_role("textbox", name="Search neighborhood or NTA code")
+    search = page.get_by_role("combobox", name="Search neighborhood or NTA code")
     search.fill("Astoria")
-    search.press("Enter")
+    page.get_by_role("option", name="Add: Astoria", exact=True).click()
     expect(page.get_by_test_id("stMetricValue").first).to_have_text("4")
     page.get_by_role("tab", name="Compare").press("Enter")
     expect(page.get_by_text("Choose neighborhoods from the filtered results")).to_be_visible()

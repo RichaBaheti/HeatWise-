@@ -1,5 +1,6 @@
 import csv
 import os
+import re
 from pathlib import Path
 import sys
 
@@ -11,10 +12,15 @@ DEST.mkdir(parents=True, exist_ok=True)
 
 
 def search(page, query):
-    field = page.get_by_role("textbox", name="Search neighborhood or NTA code")
+    field = page.get_by_role("combobox", name="Search neighborhood or NTA code")
     try:
-        field.fill(query, timeout=10000)
-        field.press("Enter")
+        clear = page.get_by_test_id("stSelectbox").filter(has=field).get_by_role("button", name="Clear value")
+        if clear.is_visible():
+            clear.click()
+            expect(field).to_have_value("")
+        if query:
+            field.fill(query)
+            page.get_by_role("option", name=f"Add: {query}", exact=True).click()
     except Exception:
         print(page.locator("body").inner_text()[:4500], flush=True)
         raise
@@ -47,6 +53,10 @@ with sync_playwright() as playwright:
     }""")
     assert contrast >= 4.5, f"Official provenance caption contrast on white: {contrast:.2f}"
     expect(page.get_by_text("HVI 1: 37, HVI 2: 40, HVI 3: 40, HVI 4: 40, HVI 5: 40")).to_be_visible()
+    field = page.get_by_role("combobox", name="Search neighborhood or NTA code")
+    field.fill("astoria")
+    page.get_by_role("option", name="Astoria (Central) (QN0103)", exact=True).click()
+    expect(page.get_by_test_id("stMetricValue").first).to_have_text("1")
     search(page, "astoria")
     expect(page.get_by_test_id("stMetricValue").first).to_have_text("4")
     with page.expect_download() as download_info:
@@ -103,7 +113,12 @@ with sync_playwright() as playwright:
     mobile.goto(BASE)
     expect(mobile.get_by_test_id("stMetricValue").first).to_have_text("197")
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-    search(mobile, "BX0101")
+    selector = mobile.get_by_role("combobox", name="Search neighborhood or NTA code")
+    selector.fill("bx0101")
+    choice = mobile.get_by_role("option", name=re.compile(r"\(BX0101\)$"))
+    expect(choice).to_be_visible()
+    choice.tap()
+    expect(selector).to_have_value(re.compile(r".+ \(BX0101\)"))
     expect(mobile.get_by_test_id("stMetricValue").first).to_have_text("1")
     mobile.get_by_role("tab", name="Methods").click()
     expect(mobile.get_by_role("heading", name="How to interpret HVI")).to_be_visible()
