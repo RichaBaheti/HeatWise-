@@ -240,7 +240,8 @@ def show_map(data, mode):
         ]
         labels = {row.nta_code: f"{row.neighborhood} ({row.nta_code})" for row in mapped.itertuples()}
         with st.expander("Map options"):
-            street_map = st.toggle("Show streets and place names", help="Loads online street tiles. The NYC boundary reference is available offline.")
+            street_map = st.toggle("Show streets and place names", value=True,
+                                   help="Turn off street tiles to use the offline NYC boundary reference.")
             code = st.selectbox("Highlight a mapped neighborhood", sorted(labels, key=labels.get),
                                 format_func=labels.__getitem__, index=None, placeholder="Search by neighborhood or NTA code")
         fig = go.Figure(go.Choroplethmap(

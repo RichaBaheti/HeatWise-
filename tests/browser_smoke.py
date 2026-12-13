@@ -109,7 +109,8 @@ with sync_playwright() as playwright:
     page.screenshot(path=DEST / "heatwise-overview.png")
     print("Desktop comparison and empty state: passed", flush=True)
 
-    page.get_by_role("tab", name="Map").click()
+    with page.expect_request("https://tile.openstreetmap.org/**"):
+        page.get_by_role("tab", name="Map").click()
     expect(page.get_by_role("heading", name="Neighborhood map")).to_be_visible()
     expect(page.get_by_text("Gray areas provide NYC context.", exact=False)).to_be_visible()
     expect(page.get_by_role("link", name="NYC City Planning’s 2020 NTA dataset")).to_be_visible()
@@ -124,6 +125,12 @@ with sync_playwright() as playwright:
     assert not errors, errors
     print("Desktop map canvas, 197 plotted keys, textual map table and no uncaught page errors: passed", flush=True)
 
+    page.get_by_text("Map options", exact=True).click()
+    streets = page.get_by_role("switch", name="Show streets and place names")
+    expect(streets).to_be_checked()
+    streets.press("Space")
+    page.wait_for_function("""() => [...document.querySelectorAll('.js-plotly-plot')].some(plot =>
+        !plot.layout?.map?.layers?.length && plot.data?.[0]?.locations?.length === 262)""")
     search(page, "astoria")
     page.get_by_role("button", name="Done", exact=True).click()
     page.wait_for_function("""() => [...document.querySelectorAll('.js-plotly-plot')].some(plot =>
@@ -133,7 +140,8 @@ with sync_playwright() as playwright:
     map_figure.screenshot(path=DEST / "heatwise-map-context.png")
     assert not errors, errors
     page.route("https://tile.openstreetmap.org/**", lambda route: route.abort())
-    page.get_by_text("Map options", exact=True).click()
+    if not streets.is_visible():
+        page.get_by_text("Map options", exact=True).click()
     with page.expect_request("https://tile.openstreetmap.org/**"):
         page.get_by_text("Show streets and place names", exact=True).click()
     expect(map_figure.locator("canvas.maplibregl-canvas")).to_be_visible()

@@ -49,7 +49,7 @@ To keep editing across sessions, open **Save or reopen editable project**, selec
 
 On **Overview**, open **Filter neighborhoods** to select a neighborhood, borough, or HVI level. Select **Done** to collapse the controls and keep those filters for the session. **Reset to all NYC** restores the full-city view.
 
-Open **Map** from the Overview tab row. Gray boundaries show the city even when you filter to a few neighborhoods. Open **Map options** to outline an area, open its profile, or load online streets and place names. The [Council’s separate Heat and Cooling Equity work](https://council.nyc.gov/data/heat/) uses historical Landsat land surface temperature at raster scale. HeatWise keeps that source separate from its NTA-based comparisons. See the [v0.4 local volunteer pilot extension](coordination/PILOT-V04.md).
+Open **Map** from the Overview tab row. The heat overlay appears over OpenStreetMap streets and place names by default. Gray boundaries show the city even when you filter to a few neighborhoods. Open **Map options** to outline an area, open its profile, or turn off street tiles for an offline view. The [Council’s separate Heat and Cooling Equity work](https://council.nyc.gov/data/heat/) uses historical Landsat land surface temperature at raster scale. HeatWise keeps that source separate from its NTA-based comparisons. See the [v0.4 local volunteer pilot extension](coordination/PILOT-V04.md).
 
 ## Record and review completed activities
 
