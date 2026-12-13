@@ -25,6 +25,8 @@ def test_missing_snapshot_allows_switching_to_demo():
 
 def test_search_no_results_and_reset():
     app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    app.session_state["heatwise_filter_panel"] = True
+    app.run()
     search = app.selectbox[0]
     bx_option = next(label for label in search.options if label.endswith("(BX0101)"))
     search.set_value(bx_option).run()
@@ -39,6 +41,8 @@ def test_search_no_results_and_reset():
 
 def test_borough_and_hvi_filters_can_be_combined():
     app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    app.session_state["heatwise_filter_panel"] = True
+    app.run()
     app.multiselect[1].set_value(["Bronx"]).run()
     assert app.metric[0].value == "37"
     app.multiselect[0].set_value([5]).run()
@@ -58,6 +62,8 @@ def test_official_dashboard_labels_hvi_and_surface_temperature_dates():
 
 def test_official_navigation_keeps_community_available_after_no_heat_results():
     app = AppTest.from_file(APP_PATH, default_timeout=20).run()
+    app.session_state["heatwise_filter_panel"] = True
+    app.run()
     app.multiselect[0].set_value([]).run()
     assert "No neighborhoods match" in app.info[0].value
     app.radio(key="heatwise_view").set_value("Community Action").run()

@@ -27,6 +27,9 @@ from reports import make_report, report_date, research_areas
 OFFICIAL = "NYC official dataset"
 UPLOAD = "Upload CSV"
 DEMO = "Fictional demo"
+FILTER_DEFAULTS = {"neighborhood": None, "levels": list(HVI_LEVELS), "boroughs": []}
+FILTER_PANEL = "heatwise_filter_panel"
+FILTERS = "heatwise_filters"
 HVI_COLORS = ["#f5dfa1", "#e6b66c", "#cf8655", "#ac5356", "#782f54"]
 COLUMNS = {
     "neighborhood": "Neighborhood",
@@ -235,11 +238,25 @@ def show_map(data, mode):
             for index, color in enumerate(HVI_COLORS)
             for edge in (index / len(HVI_COLORS), (index + 1) / len(HVI_COLORS))
         ]
+        labels = {row.nta_code: f"{row.neighborhood} ({row.nta_code})" for row in mapped.itertuples()}
+        with st.expander("Map options"):
+            street_map = st.toggle("Show streets and place names", help="Loads online street tiles. The NYC boundary reference is available offline.")
+            code = st.selectbox("Highlight a mapped neighborhood", sorted(labels, key=labels.get),
+                                format_func=labels.__getitem__, index=None, placeholder="Search by neighborhood or NTA code")
         fig = go.Figure(go.Choroplethmap(
             geojson=geojson, featureidkey="properties.NTA2020",
+            locations=list(features), z=[0] * len(features), zmin=0, zmax=1,
+            colorscale=[[0, "#dee5df"], [1, "#dee5df"]], showscale=False,
+            marker=dict(opacity=0.28 if street_map else 1, line=dict(width=0.65, color="#82958e")),
+            hovertemplate="NYC reference area · %{location}<extra></extra>",
+            name="NYC boundary reference",
+        ))
+        fig.add_trace(go.Choroplethmap(
+            geojson={"type": "FeatureCollection", "features": [features[code] for code in mapped.nta_code]},
+            featureidkey="properties.NTA2020",
             locations=mapped.nta_code, z=mapped.hvi, zmin=0.5, zmax=5.5,
             text=mapped.neighborhood, colorscale=colorscale,
-            marker=dict(opacity=1, line=dict(width=0.8, color="#59433d")),
+            marker=dict(opacity=0.65 if street_map else 1, line=dict(width=0.8, color="#59433d")),
             colorbar=dict(
                 title=dict(text="HVI", font=dict(color="#152d24")),
                 tickmode="array", tickvals=list(HVI_LEVELS),
@@ -247,10 +264,6 @@ def show_map(data, mode):
             ),
             hovertemplate="%{text}<br>%{location} · HVI %{z}<extra></extra>",
         ))
-        st.caption("Neighborhood Tabulation Areas (NTAs) are City Planning statistical boundaries. They can include parks and other non-residential land and may differ from locally used neighborhood names.")
-        labels = {row.nta_code: f"{row.neighborhood} ({row.nta_code})" for row in mapped.itertuples()}
-        code = st.selectbox("Highlight a mapped neighborhood", sorted(labels, key=labels.get),
-                            format_func=labels.__getitem__, index=None, placeholder="Search by neighborhood or NTA code")
         if code is not None:
             lon, lat = neighborhood_outline(features[code])
             for color, width in [("#ffffff", 6), ("#173b62", 3)]:
@@ -266,19 +279,26 @@ def show_map(data, mode):
             st.caption("The outlined boundary shows the selected statistical area. HVI is a relative category and canopy is a share of land.")
             st.button("Open selected neighborhood profile", on_click=open_mapped_profile, args=(code,))
 
+        street_tiles = []
+        if street_map:
+            street_tiles.append(dict(
+                sourcetype="raster", below="traces",
+                source=["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+                sourceattribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+            ))
         fig.update_layout(
-            map=dict(style="white-bg", center=dict(lat=40.708, lon=-73.974), zoom=8.55),
+            map=dict(style="white-bg", layers=street_tiles, center=dict(lat=40.708, lon=-73.974), zoom=8.55),
             height=480, margin=dict(l=4, r=4, t=4, b=4),
-        )
-        st.caption(
-            "Map legend: 1 is the lowest relative vulnerability group and 5 is the highest. "
-            "Blank areas within NYC may be filtered out or have no published score. "
-            "Use the table below for the same scores without the map."
         )
         st.plotly_chart(
             fig, config={"scrollZoom": False},
-            alt=(f"NYC neighborhood areas colored by HVI. Selected outline: {labels[code]}." if code else
-                 "NYC neighborhood areas colored by HVI. All map values are available in the table below."),
+            alt=(f"NYC boundary reference with neighborhoods colored by HVI. Selected outline: {labels[code]}." if code else
+                 "NYC boundary reference with neighborhoods colored by HVI. Map values are available in the table below."),
+        )
+        st.caption(
+            "HVI 1 is the lowest relative vulnerability group and 5 is the highest. "
+            "Gray areas provide NYC context. They may be filtered out or have no published score. "
+            "The boundaries are NYC Neighborhood Tabulation Areas and may differ from locally used neighborhood names."
         )
         with st.expander("View mapped scores as a table"):
             show_table(mapped[["neighborhood", "nta_code", "borough", "hvi"]])
@@ -310,36 +330,75 @@ def show_methods():
     st.markdown(f"[NYC City Planning neighborhood boundary catalog]({BOUNDARY_DATASET_PAGE})")
 
 
-def show_heat_dashboard(data, mode):
-    st.header("Filter neighborhoods")
-    first, second = st.columns(2)
-    if mode == OFFICIAL:
-        neighborhoods = {f"{row.neighborhood} ({row.nta_code})": row.nta_code for row in data.itertuples()}
-        selection = first.selectbox(
+def remember_filter(name):
+    st.session_state[FILTERS][name] = st.session_state[f"_heatwise_filter_{name}"]
+
+
+def close_filters():
+    st.session_state[FILTER_PANEL] = False
+
+
+def reset_filters():
+    st.session_state[FILTERS] = FILTER_DEFAULTS.copy()
+    for name, value in FILTER_DEFAULTS.items():
+        st.session_state[f"_heatwise_filter_{name}"] = value
+    close_filters()
+
+
+def official_dashboard_filters(data):
+    settings = st.session_state.setdefault(FILTERS, FILTER_DEFAULTS.copy())
+    for name, value in settings.items():
+        st.session_state.setdefault(f"_heatwise_filter_{name}", value)
+    neighborhoods = {f"{row.neighborhood} ({row.nta_code})": row.nta_code for row in data.itertuples()}
+    panel = st.expander("Filter neighborhoods", key=FILTER_PANEL, on_change="rerun")
+    if panel.open:
+        render_official_filter_controls(panel, neighborhoods)
+    selection = settings["neighborhood"]
+    return neighborhoods.get(selection, selection or ""), settings["levels"], settings["boroughs"]
+
+
+def render_official_filter_controls(panel, neighborhoods):
+    with panel:
+        first, second = st.columns(2)
+        first.selectbox(
             "Search neighborhood or NTA code", sorted(neighborhoods), index=None,
             accept_new_options=True, placeholder="Type a name or NTA code",
             help="Choose a neighborhood, or use Add to search for all matches.",
+            key="_heatwise_filter_neighborhood", on_change=remember_filter, args=("neighborhood",),
         )
-        query = neighborhoods.get(selection, selection or "")
+        second.multiselect("HVI levels", HVI_LEVELS, key="_heatwise_filter_levels",
+                           on_change=remember_filter, args=("levels",))
+        st.multiselect("Boroughs", sorted(BOROUGHS.values()), key="_heatwise_filter_boroughs",
+                       on_change=remember_filter, args=("boroughs",),
+                       help="Leave blank to show all boroughs.")
+        done, reset = st.columns(2)
+        done.button("Done", on_click=close_filters)
+        reset.button("Reset to all NYC", on_click=reset_filters)
+
+
+def show_heat_dashboard(data, mode):
+    if mode == OFFICIAL:
+        query, levels, boroughs = official_dashboard_filters(data)
     else:
+        st.header("Filter neighborhoods")
+        first, second = st.columns(2)
         query = first.text_input("Search neighborhood")
-    levels = second.multiselect("HVI levels", HVI_LEVELS, default=HVI_LEVELS, key="hvi_levels")
-    boroughs = st.multiselect("Boroughs", sorted(BOROUGHS.values()), help="Leave blank to show all boroughs.") if mode == OFFICIAL else []
+        levels = second.multiselect("HVI levels", HVI_LEVELS, default=HVI_LEVELS, key="hvi_levels")
+        boroughs = []
     filtered = filter_neighborhoods(data, levels, query, boroughs or None)
     if filtered.empty:
         st.info("No neighborhoods match these filters. Change the search, boroughs, or HVI levels.")
         return
 
-    left, middle, right = st.columns(3)
-    left.metric("Neighborhoods shown", f"{len(filtered):,}")
-    middle.metric("Highest HVI shown", f"{filtered.hvi.max()} / 5")
-    right.metric("HVI scores of 4–5", f"{filtered.hvi.ge(4).sum():,}")
-
+    if mode != OFFICIAL:
+        dashboard_metrics(filtered)
     overview, comparison, geographic, methods = st.tabs(
         ["Overview", "Compare", "Map", "Methods"], key="explorer_tab", on_change="rerun",
     )
     if overview.open:
         with overview:
+            if mode == OFFICIAL:
+                dashboard_metrics(filtered)
             show_overview(filtered, mode)
     if comparison.open:
         with comparison:
@@ -352,8 +411,16 @@ def show_heat_dashboard(data, mode):
             show_methods()
 
 
+def dashboard_metrics(filtered):
+    left, middle, right = st.columns(3)
+    left.metric("Neighborhoods shown", f"{len(filtered):,}")
+    middle.metric("Highest HVI shown", f"{filtered.hvi.max()} / 5")
+    right.metric("HVI scores of 4–5", f"{filtered.hvi.ge(4).sum():,}")
+
+
 def main():
-    st.set_page_config(page_title="HeatWise | NYC Heat Vulnerability", page_icon="🌳", layout="wide")
+    st.set_page_config(page_title="HeatWise | NYC Heat Vulnerability", page_icon="🌳", layout="wide",
+                       initial_sidebar_state="collapsed")
     st.markdown("""
         <style>
         .block-container {max-width: 1120px; padding-top: 3.25rem;}

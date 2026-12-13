@@ -17,9 +17,12 @@ def navigate(page, name):
 
 def choose_area(page, name, code):
     selector = page.get_by_role("combobox", name=name)
+    selector.scroll_into_view_if_needed()
     selector.click()
     selector.fill(code)
-    page.get_by_role("option", name=code, exact=False).click()
+    selector.press("ArrowDown")
+    expect(page.get_by_role("option", name=code, exact=False)).to_be_visible()
+    selector.press("Enter")
 
 
 def check_map(browser):
@@ -28,6 +31,8 @@ def check_map(browser):
     phone.goto(BASE)
     expect(phone.get_by_test_id("stMetricValue").first).to_have_text("197")
     phone.get_by_role("tab", name="Map", exact=True).click()
+    expect(phone.locator("canvas.maplibregl-canvas")).to_be_visible(timeout=20000)
+    phone.get_by_text("Map options", exact=True).click()
     choose_area(phone, "Highlight a mapped neighborhood", "QN0103")
     expect(phone.get_by_text("Selected: Astoria (Central) (QN0103)", exact=False)).to_be_visible()
     expect(phone.get_by_text("2021 tree canopy: 13.69%", exact=False)).to_be_visible()
@@ -35,8 +40,11 @@ def check_map(browser):
     canvas = selected_map.locator("canvas.maplibregl-canvas")
     expect(canvas).to_be_visible(timeout=20000)
     phone.wait_for_function("""() => {
-        const data = Array.from(document.querySelectorAll('.js-plotly-plot')).find(plot => plot.data?.length === 3)?.data;
-        return data?.[0].locations.length === 197 && data[2]?.name === 'Selected neighborhood outline';
+        const data = [...document.querySelectorAll('.js-plotly-plot')].find(
+            plot => plot.data?.[0]?.name === 'NYC boundary reference'
+        )?.data;
+        return data?.[0].locations.length === 262 && data[1]?.locations.length === 197
+            && data[3]?.name === 'Selected neighborhood outline';
     }""")
     assert phone.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     canvas.evaluate(

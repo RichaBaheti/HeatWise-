@@ -14,6 +14,9 @@ DEST.mkdir(parents=True, exist_ok=True)
 def search(page, query):
     field = page.get_by_role("combobox", name="Search neighborhood or NTA code")
     try:
+        if not field.is_visible():
+            page.get_by_text("Filter neighborhoods", exact=True).click()
+        field.scroll_into_view_if_needed()
         clear = page.get_by_test_id("stSelectbox").filter(has=field).get_by_role("button", name="Clear value")
         if clear.is_visible():
             clear.click()
@@ -54,11 +57,22 @@ with sync_playwright() as playwright:
     assert contrast >= 4.5, f"Official provenance caption contrast on white: {contrast:.2f}"
     expect(page.get_by_text("HVI 1: 37, HVI 2: 40, HVI 3: 40, HVI 4: 40, HVI 5: 40")).to_be_visible()
     field = page.get_by_role("combobox", name="Search neighborhood or NTA code")
+    expect(field).to_be_hidden()
+    page.get_by_text("Filter neighborhoods", exact=True).click()
+    field.scroll_into_view_if_needed()
     field.fill("astoria")
-    page.get_by_role("option", name="Astoria (Central) (QN0103)", exact=True).click()
+    expect(page.get_by_role("option", name="Astoria (Central) (QN0103)", exact=True)).to_be_visible()
+    field.fill("Astoria (Central) (QN0103)")
+    field.press("Enter")
     expect(page.get_by_test_id("stMetricValue").first).to_have_text("1")
     search(page, "astoria")
     expect(page.get_by_test_id("stMetricValue").first).to_have_text("4")
+    page.get_by_role("button", name="Done", exact=True).click()
+    expect(field).to_be_hidden()
+    page.get_by_text("Research methods", exact=True).click()
+    page.get_by_test_id("stRadio").filter(has_text="Explore HeatWise").get_by_text("Overview", exact=True).click()
+    expect(page.get_by_test_id("stMetricValue").first).to_have_text("4")
+    expect(field).to_be_hidden()
     with page.expect_download() as download_info:
         page.get_by_role("button", name="Download filtered CSV").click()
     download = download_info.value
@@ -87,20 +101,21 @@ with sync_playwright() as playwright:
     search(page, "no matching neighborhood")
     expect(page.get_by_text("No neighborhoods match these filters.")).to_be_visible()
     print("Empty message visible", flush=True)
-    search(page, "")
-    expect(page.get_by_test_id("stMetricValue").first).to_have_text("197")
+    page.get_by_role("button", name="Reset to all NYC").click()
+    expect(field).to_be_hidden()
     page.get_by_role("tab", name="Overview").click()
+    expect(page.get_by_test_id("stMetricValue").first).to_have_text("197")
     expect(page.get_by_role("heading", name="How scores are distributed")).to_be_visible()
     page.screenshot(path=DEST / "heatwise-overview.png")
     print("Desktop comparison and empty state: passed", flush=True)
 
     page.get_by_role("tab", name="Map").click()
     expect(page.get_by_role("heading", name="Neighborhood map")).to_be_visible()
-    expect(page.get_by_text("Blank areas within NYC may be filtered out or have no published score.", exact=False)).to_be_visible()
+    expect(page.get_by_text("Gray areas provide NYC context.", exact=False)).to_be_visible()
     expect(page.get_by_role("link", name="NYC City Planning’s 2020 NTA dataset")).to_be_visible()
     canvas = page.locator("canvas.maplibregl-canvas")
     expect(canvas).to_be_visible(timeout=20_000)
-    page.wait_for_function("Array.from(document.querySelectorAll('.js-plotly-plot')).some(plot => plot.data?.[0]?.locations?.length === 197)")
+    page.wait_for_function("Array.from(document.querySelectorAll('.js-plotly-plot')).some(plot => plot.data?.[1]?.locations?.length === 197)")
     page.get_by_text("View mapped scores as a table").click()
     expect(page.get_by_test_id("stDataFrame")).to_be_visible()
     page.get_by_text("View mapped scores as a table").click()
@@ -109,11 +124,35 @@ with sync_playwright() as playwright:
     assert not errors, errors
     print("Desktop map canvas, 197 plotted keys, textual map table and no uncaught page errors: passed", flush=True)
 
+    search(page, "astoria")
+    page.get_by_role("button", name="Done", exact=True).click()
+    page.wait_for_function("""() => [...document.querySelectorAll('.js-plotly-plot')].some(plot =>
+        plot.data?.[0]?.name === 'NYC boundary reference'
+        && plot.data[0].locations.length === 262 && plot.data[1]?.locations.length === 4)""")
+    map_figure = page.get_by_role("figure", name="NYC boundary reference", exact=False)
+    map_figure.screenshot(path=DEST / "heatwise-map-context.png")
+    assert not errors, errors
+    page.route("https://tile.openstreetmap.org/**", lambda route: route.abort())
+    page.get_by_text("Map options", exact=True).click()
+    with page.expect_request("https://tile.openstreetmap.org/**"):
+        page.get_by_text("Show streets and place names", exact=True).click()
+    expect(map_figure.locator("canvas.maplibregl-canvas")).to_be_visible()
+    page.wait_for_function("""() => [...document.querySelectorAll('.js-plotly-plot')].some(plot =>
+        plot.layout?.map?.layers?.length === 1 && plot.data?.[0]?.locations?.length === 262)""")
+    page.get_by_text("Show streets and place names", exact=True).click()
+    page.wait_for_function("""() => [...document.querySelectorAll('.js-plotly-plot')].some(plot =>
+        !plot.layout?.map?.layers?.length && plot.data?.[0]?.locations?.length === 262)""")
+    assert all(message == "Map error." for message in errors), errors
+    errors.clear()
+    print("Filtered city reference and street-tile failure fallback: passed", flush=True)
+
     mobile = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
     mobile.goto(BASE)
     expect(mobile.get_by_test_id("stMetricValue").first).to_have_text("197")
     assert mobile.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     selector = mobile.get_by_role("combobox", name="Search neighborhood or NTA code")
+    mobile.get_by_text("Filter neighborhoods", exact=True).click()
+    selector.scroll_into_view_if_needed()
     selector.fill("bx0101")
     choice = mobile.get_by_role("option", name=re.compile(r"\(BX0101\)$"))
     expect(choice).to_be_visible()
@@ -129,6 +168,7 @@ with sync_playwright() as playwright:
     print("390px mobile width, NTA search and Methods navigation: passed", flush=True)
 
     if "--extended" in sys.argv:
+        page.get_by_role("button", name="Expand sidebar").click()
         page.get_by_text("Upload CSV", exact=True).click()
         uploader = page.locator("input[type=file]")
         uploader.set_input_files({"name": "bad.csv", "mimeType": "text/csv", "buffer": b"name,rank\nA,2\n"})
