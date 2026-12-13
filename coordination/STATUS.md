@@ -78,3 +78,5 @@
 - HW-034 complete: Official dashboard neighborhood and NTA search now suggests matching areas (`821d379a9dc840ba3589c252efc010c82fef38b8`). Existing partial search and clearing are retained. 106 pytest tests and Chrome smoke and research suites passed.
 
 - HW-035 complete: The overview starts with all NYC scores and a collapsed filter panel. Filter selections remain available across views in the current browser session. The map keeps a bundled reference layer for all 262 NYC statistical areas and offers optional online streets (`2b5870e2259787a98fa8f5a6df909790974ada46`). 106 pytest tests and the Chrome smoke, planner, and research suites passed.
+
+- HW-036 complete: The official map opens with OpenStreetMap streets and place names enabled, with a local boundary-only option (`d4bf177bb050208e8533d6073896f7a681a6ed45`). 106 pytest tests and the extended Chrome smoke suite passed.
