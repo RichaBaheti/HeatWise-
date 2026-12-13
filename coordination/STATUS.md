@@ -74,3 +74,5 @@
 
 - HW-033 complete: One-page local project progress PDF with preview, optional draft excerpts, and coverage for self-reported counts (`25848bf3fc3be0d358617bbd8a4da62c0ef75db1`). The updated anonymous pilot ties together exploration, rename, editable reopen, and report export. All 106 pytest tests and five Chrome suites passed.
 - Next: Run the first volunteer session using PILOT-PROJECTS.md and use actual findings to prioritize fixes. Public release requires the unresolved source reuse, Git metadata, repository access, and hosting decisions plus explicit authorization.
+
+- HW-034 complete: Official dashboard neighborhood and NTA search now suggests matching areas (`821d379a9dc840ba3589c252efc010c82fef38b8`). Existing partial search and clearing are retained. 106 pytest tests and Chrome smoke and research suites passed.
